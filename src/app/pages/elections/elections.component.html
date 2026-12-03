@@ -35,13 +35,16 @@
       styleClass="p-datatable-sm elections-table"
       [tableStyle]="{ width: '52rem', 'table-layout': 'fixed' }"
     >
-      <ng-template #header>
+            <ng-template #header>
         <tr>
           <th style="width: 16rem">Name</th>
           <th style="width: 8rem">Unit</th>
-          <th style="width: 10rem">Vote</th>
-          <th style="width: 8rem">Proxy</th>
-          <th style="width: 8rem">Group</th>
+          <th style="width: 8rem">Vote</th>
+          <th style="width: 7rem">Proxy</th>
+          <th style="width: 7rem">Group</th>
+          <th style="width: 7rem">Message</th>
+          <th style="width: 7rem">Email</th>
+          <th style="width: 7rem">USPS</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
@@ -51,11 +54,14 @@
           <td>{{ row.vote }}</td>
           <td>{{ row.proxy }}</td>
           <td>{{ row.group }}</td>
+          <td>{{ formatMonthDay(row.message) }}</td>
+          <td>{{ formatMonthDay(row.gmail) }}</td>
+          <td>{{ formatMonthDay(row.usps) }}</td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="5">No owners match the current search.</td>
+          <td colspan="8">No owners match the current search.</td>
         </tr>
       </ng-template>
     </p-table>
@@ -80,10 +86,9 @@
       </div>
 
       <div class="col">
-        <div class="col-title">Canvas Group</div>
-        <label>Group</label>
+        <div class="col-title">Actions</div>
         <p-select
-          [options]="groupChoices"
+          [options]="actionChoices"
           optionLabel="label"
           optionValue="value"
           [(ngModel)]="canvasGroup"

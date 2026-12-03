@@ -24,6 +24,10 @@ export interface ElectionRow {
   vote: string | null;
   proxy: string | null;
   group: string | null;
+  booklet: boolean | null;
+  message: string | null;
+  gmail: string | null;
+  usps: string | null;
 }
 
 @Component({
@@ -72,7 +76,13 @@ export class ElectionsComponent implements OnInit {
     'Reset',
   ];
 
-  groupChoices = ['Primary', 'Mail'].map((g) => ({ label: g, value: g }));
+  actionChoices = [
+    { label: 'Primary', value: 'Primary' },
+    { label: 'Gave booklet', value: 'Gave booklet' },
+    { label: 'Sent text', value: 'Sent text' },
+    { label: 'Sent email', value: 'Sent email' },
+    { label: 'Sent USPS', value: 'Sent USPS' },
+  ];
 
   presets = [
     { label: 'All owners', value: 'all' },
@@ -122,7 +132,7 @@ export class ElectionsComponent implements OnInit {
     const [ownersRes, linksRes, ballotsRes, unitsRes] = await Promise.all([
       this.supabase.client.from('owners').select('owner_id, firstname, lastname, email, cell'),
       this.supabase.client.from('unit_owners').select('unit, owner_id'),
-      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", owner_id'),
+      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", booklet, message, gmail, usps, owner_id'),
       this.supabase.client.from('units').select('unit, share'),
     ]);
     this.loading = false;
@@ -150,8 +160,8 @@ export class ElectionsComponent implements OnInit {
     }
 
     this.rows = (ownersRes.data ?? []).map((owner: any) => {
-      const units = (unitsByOwner.get(owner.owner_id) ?? []).sort((a: number, b: number) => a - b);
-      const ballot = byOwner.get(owner.owner_id) ?? (units.length ? byUnit.get(units[0]) : undefined);
+        const units = (unitsByOwner.get(owner.owner_id) ?? []).sort((a: number, b: number) => a - b);
+      const ballot = (units.length ? byUnit.get(units[0]) : undefined) ?? byOwner.get(owner.owner_id);
       return {
         ownerId: owner.owner_id,
         name: [owner.firstname, owner.lastname].filter(Boolean).join(' ').trim(),
@@ -165,6 +175,9 @@ export class ElectionsComponent implements OnInit {
         vote: ballot?.vote ?? null,
         proxy: ballot?.proxy ?? null,
         group: ballot?.group ?? null,
+        message: ballot?.message ?? null,
+        gmail: ballot?.gmail ?? null,
+        usps: ballot?.usps ?? null,
       } as ElectionRow;
     });
 
@@ -275,7 +288,16 @@ export class ElectionsComponent implements OnInit {
     await this.load();
   }
 
-  async saveGroup() {
+
+  formatMonthDay(value: string | null) {
+    if (!value) return '';
+    const raw = String(value);
+    const date = new Date(raw.includes('T') ? raw : raw.slice(0, 10) + 'T00:00:00');
+    if (Number.isNaN(date.getTime())) return raw.slice(0, 10);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+    async saveGroup() {
     if (!this.selected) return;
     if (!this.selected.electionId) {
       this.error = 'No ballot row for this owner. Run the seed script.';
@@ -286,7 +308,7 @@ export class ElectionsComponent implements OnInit {
     this.groupMessage = '';
     const { error } = await this.supabase.client
       .from('election')
-      .update({ group: this.canvasGroup || null })
+      .update(this.actionPatch(this.canvasGroup))
       .eq('id', this.selected.electionId);
     this.savingGroup = false;
     if (error) {
@@ -295,6 +317,24 @@ export class ElectionsComponent implements OnInit {
     }
     this.groupMessage = 'Saved.';
     await this.load();
+  }
+
+  private actionPatch(choice: string) {
+    const today = new Date().toISOString().slice(0, 10);
+    switch (choice) {
+      case 'Primary':
+        return { group: 'Primary' };
+      case 'Gave booklet':
+        return { booklet: true };
+      case 'Sent text':
+        return { message: today };
+      case 'Sent email':
+        return { gmail: today };
+      case 'Sent USPS':
+        return { usps: today };
+      default:
+        return {};
+    }
   }
 
   private voteProxyFor(choice: string): { vote?: string | null; proxy?: string | null } {
