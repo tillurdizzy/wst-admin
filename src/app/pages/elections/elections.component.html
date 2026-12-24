@@ -33,35 +33,39 @@
       [(selection)]="selected"
       (onRowSelect)="onRowSelect($event)"
       styleClass="p-datatable-sm elections-table"
-      [tableStyle]="{ width: '52rem', 'table-layout': 'fixed' }"
+      [tableStyle]="{ width: '81rem', 'table-layout': 'fixed' }"
     >
-            <ng-template #header>
+      <ng-template #header>
         <tr>
-          <th style="width: 16rem">Name</th>
-          <th style="width: 8rem">Unit</th>
-          <th style="width: 8rem">Vote</th>
+          <th style="width: 14rem">Name</th>
+          <th style="width: 6rem">Unit</th>
+          <th style="width: 9rem">Phone</th>
+          <th style="width: 15rem">Email</th>
+          <th style="width: 6rem">Vote</th>
           <th style="width: 7rem">Proxy</th>
-          <th style="width: 7rem">Group</th>
-          <th style="width: 7rem">Message</th>
-          <th style="width: 7rem">Email</th>
-          <th style="width: 7rem">USPS</th>
+          <th style="width: 6rem">Message</th>
+          <th style="width: 6rem">Email</th>
+          <th style="width: 6rem">USPS</th>
+          <th style="width: 6rem">SignNow</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
         <tr [pSelectableRow]="row">
           <td>{{ row.name }}</td>
           <td>{{ row.units }}</td>
+          <td>{{ row.phone }}</td>
+          <td>{{ row.email }}</td>
           <td>{{ row.vote }}</td>
           <td>{{ row.proxy }}</td>
-          <td>{{ row.group }}</td>
           <td>{{ formatMonthDay(row.message) }}</td>
           <td>{{ formatMonthDay(row.gmail) }}</td>
           <td>{{ formatMonthDay(row.usps) }}</td>
+          <td>{{ formatMonthDay(row.sign_now) }}</td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="8">No owners match the current search.</td>
+          <td colspan="10">No owners match the current search.</td>
         </tr>
       </ng-template>
     </p-table>
@@ -76,11 +80,6 @@
           <p-radiobutton [name]="'status-' + selected.ownerId" [value]="flag" [(ngModel)]="contactChoice" [inputId]="'flag-' + flag" />
           <span>{{ flag }}</span>
         </label>
-      </div>
-
-      <div class="col">
-        <div class="col-title">Notes</div>
-        <textarea pTextarea [(ngModel)]="contactNote" rows="8"></textarea>
         <p-button label="Submit" [loading]="savingContact" (onClick)="saveContact()" />
         <p class="ok" *ngIf="contactMessage">{{ contactMessage }}</p>
       </div>

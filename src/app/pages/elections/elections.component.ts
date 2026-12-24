@@ -28,6 +28,7 @@ export interface ElectionRow {
   message: string | null;
   gmail: string | null;
   usps: string | null;
+  sign_now: string | null;
 }
 
 @Component({
@@ -63,7 +64,6 @@ export class ElectionsComponent implements OnInit {
   votingFor = '0.0';
 
   canvasGroup = '';
-  contactNote = '';
   contactChoice: string | null = null;
 
   contactFlags = [
@@ -77,6 +77,7 @@ export class ElectionsComponent implements OnInit {
   ];
 
   actionChoices = [
+    { label: 'Sent SignNow', value: 'Sent SignNow' },
     { label: 'Primary', value: 'Primary' },
     { label: 'Gave booklet', value: 'Gave booklet' },
     { label: 'Sent text', value: 'Sent text' },
@@ -86,10 +87,8 @@ export class ElectionsComponent implements OnInit {
 
   presets = [
     { label: 'All owners', value: 'all' },
-    { label: 'No ballot yet', value: 'none' },
-    { label: 'Sort by vote', value: 'sortvote' },
+    { label: 'SignNow', value: 'signnow' },
     { label: 'Sort by unit', value: 'sortunit' },
-    { label: 'Sort by group', value: 'sortgroup' },
   ];
   preset = 'all';
 
@@ -119,7 +118,6 @@ export class ElectionsComponent implements OnInit {
 
   private hydrate() {
     this.canvasGroup = this.selected?.group ?? '';
-    this.contactNote = '';
     this.contactChoice = this.choiceFromRow(this.selected?.vote ?? null, this.selected?.proxy ?? null);
     this.contactMessage = '';
     this.groupMessage = '';
@@ -132,7 +130,7 @@ export class ElectionsComponent implements OnInit {
     const [ownersRes, linksRes, ballotsRes, unitsRes] = await Promise.all([
       this.supabase.client.from('owners').select('owner_id, firstname, lastname, email, cell'),
       this.supabase.client.from('unit_owners').select('unit, owner_id'),
-      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", booklet, message, gmail, usps, owner_id'),
+      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", booklet, message, gmail, usps, sign_now, owner_id'),
       this.supabase.client.from('units').select('unit, share'),
     ]);
     this.loading = false;
@@ -178,6 +176,7 @@ export class ElectionsComponent implements OnInit {
         message: ballot?.message ?? null,
         gmail: ballot?.gmail ?? null,
         usps: ballot?.usps ?? null,
+        sign_now: ballot?.sign_now ?? null,
       } as ElectionRow;
     });
 
@@ -215,31 +214,20 @@ export class ElectionsComponent implements OnInit {
   applyFilters() {
     const q = this.search.trim().toLowerCase();
     this.filtered = this.rows.filter((row) => {
-      if (this.preset === 'none' && row.electionId) return false;
+      if (this.preset === 'signnow' && !row.sign_now?.trim()) return false;
       if (!q) return true;
       return (
         row.units.includes(q) ||
         row.name.toLowerCase().includes(q) ||
+        (row.phone ?? '').toLowerCase().includes(q) ||
+        (row.email ?? '').toLowerCase().includes(q) ||
         (row.vote ?? '').toLowerCase().includes(q) ||
         (row.group ?? '').toLowerCase().includes(q) ||
         (row.notes ?? '').toLowerCase().includes(q)
       );
     });
-    const rank = (value: string | null) => {
-      const v = (value ?? '').toUpperCase();
-      if (v === 'FOR' || v.includes('FOR')) return 0;
-      if (v === 'AGAINST') return 1;
-      return 9;
-    };
-    if (this.preset === 'sortvote') {
-      this.filtered.sort((a, b) => rank(a.vote) - rank(b.vote) || (a.unit ?? 9999) - (b.unit ?? 9999));
-    } else if (this.preset === 'sortunit') {
+    if (this.preset === 'sortunit') {
       this.filtered.sort((a, b) => (a.unit ?? 9999) - (b.unit ?? 9999));
-    } else if (this.preset === 'sortgroup') {
-      this.filtered.sort(
-        (a, b) =>
-          (a.group ?? 'ZZZ').localeCompare(b.group ?? 'ZZZ') || (a.unit ?? 9999) - (b.unit ?? 9999)
-      );
     } else {
       this.filtered.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     }
@@ -251,8 +239,8 @@ export class ElectionsComponent implements OnInit {
       this.error = 'No ballot row for this owner. Run the seed script.';
       return;
     }
-    if (!this.contactChoice && !this.contactNote.trim()) {
-      this.error = 'Choose a status or enter a note.';
+    if (!this.contactChoice) {
+      this.error = 'Choose a status.';
       return;
     }
     this.savingContact = true;
@@ -261,18 +249,15 @@ export class ElectionsComponent implements OnInit {
     const lines = [
       `Date: ${this.formatDate(new Date())}`,
       `User: ${this.supabase.user()?.email || 'unknown'}`,
+      `Status: ${this.contactChoice}`,
     ];
-    if (this.contactChoice) lines.push(`Status: ${this.contactChoice}`);
-    if (this.contactNote.trim()) lines.push(`Note: ${this.contactNote.trim()}`);
     const entry = lines.join('\n');
     const existing = (this.selected.notes ?? '').trim();
     const notes = existing ? `${existing}\n\n${entry}` : entry;
     const patch: { notes: string; vote?: string | null; proxy?: string | null } = { notes };
-    if (this.contactChoice) {
-      const mapped = this.voteProxyFor(this.contactChoice);
-      if (mapped.vote !== undefined) patch.vote = mapped.vote;
-      if (mapped.proxy !== undefined) patch.proxy = mapped.proxy;
-    }
+    const mapped = this.voteProxyFor(this.contactChoice);
+    if (mapped.vote !== undefined) patch.vote = mapped.vote;
+    if (mapped.proxy !== undefined) patch.proxy = mapped.proxy;
     const { error } = await this.supabase.client
       .from('election')
       .update(patch)
@@ -282,7 +267,6 @@ export class ElectionsComponent implements OnInit {
       this.error = error.message;
       return;
     }
-    this.contactNote = '';
     this.contactChoice = null;
     this.contactMessage = 'Contact added.';
     await this.load();
@@ -332,6 +316,8 @@ export class ElectionsComponent implements OnInit {
         return { gmail: today };
       case 'Sent USPS':
         return { usps: today };
+      case 'Sent SignNow':
+        return { sign_now: today };
       default:
         return {};
     }

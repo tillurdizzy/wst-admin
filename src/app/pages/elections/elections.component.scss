@@ -71,7 +71,7 @@ h2 {
 
 .panel-grid {
   display: grid;
-  grid-template-columns: 15rem 16rem 10rem minmax(0, 1fr);
+  grid-template-columns: 15rem 12rem minmax(0, 1fr);
   gap: 0;
 }
 
@@ -121,7 +121,7 @@ h2 {
 
 :host ::ng-deep .elections-table .p-datatable-table {
   table-layout: fixed;
-  width: 52rem;
+  width: 81rem;
 }
 
 :host ::ng-deep .elections-table .p-datatable-thead > tr > th,
@@ -135,15 +135,4 @@ h2 {
   font-size: 0.95rem;
   font-weight: 600;
   margin-left: 0.75rem;
-}
-
-.panel-grid {
-  display: grid;
-  grid-template-columns: 12rem 14rem 12rem 12rem minmax(0, 1fr);
-  gap: 0;
-}
-
-:host ::ng-deep .elections-table .p-datatable-table {
-  table-layout: fixed;
-  width: 58rem;
 }
