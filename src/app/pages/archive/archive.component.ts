@@ -239,7 +239,13 @@ export class ArchiveComponent implements OnInit, OnDestroy {
       const contentType = res.headers.get('content-type') || '';
 
       if (!contentType.includes('application/json')) {
-        this.apiUnavailable = true;
+        const isLocal =
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isLocal && res.status === 404) {
+          this.apiUnavailable = true;
+        } else {
+          this.loadError = `Archive API returned an unexpected response (HTTP ${res.status}).`;
+        }
         this.items = [];
         this.total = 0;
         this.totalIndexed = 0;
