@@ -138,6 +138,7 @@ export async function GET(request: Request): Promise<Response> {
     const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
     const category = (url.searchParams.get('category') ?? '').trim();
     const year = (url.searchParams.get('year') ?? '').trim();
+    const metaOnly = url.searchParams.get('metaOnly') === '1';
     const page = Math.max(1, Number.parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
     const pageSize = Math.min(
       200,
@@ -172,11 +173,11 @@ export async function GET(request: Request): Promise<Response> {
       ? queryAndYearMatches.filter((r) => r.category === category)
       : queryAndYearMatches;
 
-    const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const total = metaOnly ? 0 : filtered.length;
+    const totalPages = metaOnly ? 1 : Math.max(1, Math.ceil(total / pageSize));
     const safePage = Math.min(page, totalPages);
     const start = (safePage - 1) * pageSize;
-    const items = filtered.slice(start, start + pageSize);
+    const items = metaOnly ? [] : filtered.slice(start, start + pageSize);
 
     const allCategories = categorySet.size
       ? Array.from(categorySet).sort((a, b) => a.localeCompare(b))

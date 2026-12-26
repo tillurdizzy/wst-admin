@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -73,11 +73,12 @@ const DEFAULT_CATEGORIES = [
   styleUrl: './archive.component.scss',
   providers: [MessageService],
 })
-export class ArchiveComponent implements OnInit, OnDestroy {
+export class ArchiveComponent implements OnInit {
   items: ArchiveItem[] = [];
   loading = false;
   loadError = '';
   apiUnavailable = false;
+  hasSearched = false;
 
   search = '';
   selectedCategory = '';
@@ -100,8 +101,6 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   previewSafeUrl: SafeResourceUrl | null = null;
   openingKey: string | null = null;
 
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
-
   constructor(
     private supabase: SupabaseService,
     private sanitizer: DomSanitizer,
@@ -111,52 +110,50 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    await this.fetchSearch();
-  }
-
-  ngOnDestroy() {
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-    }
+    await this.fetchSearch(true);
   }
 
   get hasActiveFilters(): boolean {
     return !!(this.search.trim() || this.selectedCategory || this.selectedYear);
   }
 
-  onSearchInput() {
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-    }
-    this.searchTimer = setTimeout(() => {
+  runSearch() {
+    if (!this.hasActiveFilters) {
+      this.hasSearched = false;
+      this.items = [];
+      this.total = 0;
       this.page = 1;
-      void this.fetchSearch();
-    }, 250);
-  }
-
-  onFilterChange() {
+      this.totalPages = 1;
+      void this.fetchSearch(true);
+      return;
+    }
+    this.hasSearched = true;
     this.page = 1;
-    void this.fetchSearch();
+    void this.fetchSearch(false);
   }
 
   clearFilters() {
     this.search = '';
     this.selectedCategory = '';
     this.selectedYear = '';
+    this.hasSearched = false;
+    this.items = [];
+    this.total = 0;
     this.page = 1;
-    void this.fetchSearch();
+    this.totalPages = 1;
+    void this.fetchSearch(true);
   }
 
   prevPage() {
-    if (this.page <= 1) return;
+    if (this.page <= 1 || !this.hasSearched) return;
     this.page -= 1;
-    void this.fetchSearch();
+    void this.fetchSearch(false);
   }
 
   nextPage() {
-    if (this.page >= this.totalPages) return;
+    if (this.page >= this.totalPages || !this.hasSearched) return;
     this.page += 1;
-    void this.fetchSearch();
+    void this.fetchSearch(false);
   }
 
   formatCategory(cat: string): string {
@@ -221,18 +218,22 @@ export class ArchiveComponent implements OnInit, OnDestroy {
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
-  async fetchSearch() {
+  async fetchSearch(metaOnly = false) {
     this.loading = true;
     this.loadError = '';
     this.apiUnavailable = false;
 
     try {
       const params = new URLSearchParams();
-      if (this.search.trim()) params.set('q', this.search.trim());
-      if (this.selectedCategory) params.set('category', this.selectedCategory);
-      if (this.selectedYear) params.set('year', this.selectedYear);
-      params.set('page', String(this.page));
-      params.set('pageSize', String(this.pageSize));
+      if (metaOnly) {
+        params.set('metaOnly', '1');
+      } else {
+        if (this.search.trim()) params.set('q', this.search.trim());
+        if (this.selectedCategory) params.set('category', this.selectedCategory);
+        if (this.selectedYear) params.set('year', this.selectedYear);
+        params.set('page', String(this.page));
+        params.set('pageSize', String(this.pageSize));
+      }
 
       const headers = await this.getAuthHeaders();
       const res = await fetch(`/api/archive/search?${params.toString()}`, { headers });
@@ -263,11 +264,11 @@ export class ArchiveComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.items = data.items ?? [];
-      this.total = data.total ?? 0;
+      this.items = metaOnly ? [] : (data.items ?? []);
+      this.total = metaOnly ? 0 : (data.total ?? 0);
       this.totalIndexed = data.totalIndexed ?? 0;
       this.page = data.page ?? 1;
-      this.totalPages = data.totalPages ?? 1;
+      this.totalPages = metaOnly ? 1 : (data.totalPages ?? 1);
 
       this.buildCategoryOptions(data.categories ?? DEFAULT_CATEGORIES, data.categoryCounts ?? {});
       this.yearOptions = [

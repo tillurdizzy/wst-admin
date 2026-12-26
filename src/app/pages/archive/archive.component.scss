@@ -116,6 +116,13 @@
   gap: 0.4rem;
 }
 
+.empty-prompt {
+  text-align: center;
+  padding: 3rem 1rem !important;
+  color: var(--wst-text-muted) !important;
+  font-size: 0.92rem;
+}
+
 .pager {
   display: flex;
   align-items: center;
