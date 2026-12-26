@@ -1,11 +1,11 @@
-import { createClient, User } from '@supabase/supabase-js';
+import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
 
 const SUPER_ADMIN_EMAIL = 'tillurdizzy@gmail.com';
 const FALLBACK_SUPABASE_URL = 'https://scvnxvnrhsloieranhht.supabase.co';
 const FALLBACK_SUPABASE_KEY = 'sb_publishable_iIvS5C3M6lpimht4HN9gBw_jsjrfYHl';
 
 export type AuthResult =
-  | { ok: true; user: User }
+  | { ok: true; user: User; client: SupabaseClient }
   | { ok: false; response: Response };
 
 export function jsonResponse(body: unknown, status = 200): Response {
@@ -59,7 +59,7 @@ export async function requireAdmin(request: Request): Promise<AuthResult> {
 
     const email = (data.user.email ?? '').trim().toLowerCase();
     if (email === SUPER_ADMIN_EMAIL) {
-      return { ok: true, user: data.user };
+      return { ok: true, user: data.user, client };
     }
 
     const { data: owner, error: ownerError } = await client
@@ -83,7 +83,7 @@ export async function requireAdmin(request: Request): Promise<AuthResult> {
       };
     }
 
-    return { ok: true, user: data.user };
+    return { ok: true, user: data.user, client };
   } catch (err) {
     console.error('Archive auth verification error:', err);
     return {

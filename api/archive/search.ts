@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { jsonResponse, requireAdmin } from './_auth.js';
 
 export interface ArchiveRecord {
@@ -129,6 +130,54 @@ function loadArchiveIndex(): { records: ArchiveRecord[]; found: boolean } {
   return { records, found: true };
 }
 
+function sortRecords(records: ArchiveRecord[]): ArchiveRecord[] {
+  return records.sort((a, b) => {
+    const dateA = a.doc_date || '';
+    const dateB = b.doc_date || '';
+    if (dateA !== dateB) {
+      if (!dateA) return 1;
+      if (!dateB) return -1;
+      return dateB.localeCompare(dateA);
+    }
+    return a.output.localeCompare(b.output);
+  });
+}
+
+async function loadUploadedRecords(client: SupabaseClient): Promise<ArchiveRecord[]> {
+  try {
+    const { data, error } = await client
+      .from('archive_uploads')
+      .select('output, category, doc_date, short_description, page_count, file_ext, text_sample');
+
+    if (error) {
+      console.error('Failed to query archive_uploads:', error.message);
+      return [];
+    }
+
+    const uploaded: ArchiveRecord[] = [];
+    for (const row of data ?? []) {
+      const normalized = normalizeRecord(row as Record<string, unknown>);
+      if (normalized) uploaded.push(normalized);
+    }
+    return uploaded;
+  } catch (err) {
+    console.error('Unexpected error reading archive_uploads:', err);
+    return [];
+  }
+}
+
+function mergeRecords(base: ArchiveRecord[], uploaded: ArchiveRecord[]): ArchiveRecord[] {
+  if (!uploaded.length) return base;
+  const byKey = new Map<string, ArchiveRecord>();
+  for (const r of base) {
+    byKey.set(r.output, r);
+  }
+  for (const r of uploaded) {
+    byKey.set(r.output, r);
+  }
+  return sortRecords(Array.from(byKey.values()));
+}
+
 export async function GET(request: Request): Promise<Response> {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
@@ -145,7 +194,9 @@ export async function GET(request: Request): Promise<Response> {
       Math.max(1, Number.parseInt(url.searchParams.get('pageSize') ?? '50', 10) || 50)
     );
 
-    const { records, found } = loadArchiveIndex();
+    const { records: baseRecords, found } = loadArchiveIndex();
+    const uploadedRecords = await loadUploadedRecords(auth.client);
+    const records = mergeRecords(baseRecords, uploadedRecords);
     const terms = q ? q.split(/\s+/).filter(Boolean) : [];
 
     const yearSet = new Set<string>();
