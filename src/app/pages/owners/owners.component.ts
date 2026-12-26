@@ -38,18 +38,17 @@ export class OwnersComponent implements OnInit {
   loadError = '';
   search = '';
 
-   presets = [
+  presets = [
+    { label: 'Sort by unit', value: 'sortunit' },
+    { label: 'Sort by last name', value: 'sortlast' },
+    { label: 'Sort by first name', value: 'sortfirst' },
     { label: 'All owners', value: 'all' },
-    { label: 'Admins', value: 'admins' },
     { label: 'No email', value: 'noemail' },
     { label: 'No Auth uuid', value: 'noauth' },
     { label: 'No unit linked', value: 'nounit' },
     { label: 'Offsite owners', value: 'offsite' },
-    { label: 'Sort by first name', value: 'sortfirst' },
-    { label: 'Sort by last name', value: 'sortlast' },
-    { label: 'Sort by unit', value: 'sortunit' },
   ];
-  preset = 'all';
+  preset = 'sortunit';
 
   constructor(
     private supabase: SupabaseService,
@@ -139,7 +138,6 @@ export class OwnersComponent implements OnInit {
     applyFilters() {
     const q = this.search.trim().toLowerCase();
     this.filtered = this.owners.filter((o) => {
-      if (this.preset === 'admins' && !o.is_admin) return false;
       if (this.preset === 'noemail' && o.email) return false;
       if (this.preset === 'noauth' && o.uuid) return false;
       if (this.preset === 'nounit' && o.unitList.length > 0) return false;

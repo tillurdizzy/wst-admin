@@ -31,7 +31,6 @@ export class OwnerPanelComponent implements OnChanges {
   csz = '';
   cell = '';
   email = '';
-  isAdmin = false;
   unitList: { unit: number; owner_occupied: boolean }[] = [];
   uuid: string | null = null;
   ownerId: number | null = null;
@@ -42,7 +41,6 @@ export class OwnerPanelComponent implements OnChanges {
 
   savingOwner = false;
   savingAuth = false;
-  savingAdmin = false;
   assigning = false;
   message = '';
   error = '';
@@ -100,7 +98,6 @@ export class OwnerPanelComponent implements OnChanges {
       this.csz = '';
       this.cell = '';
       this.email = '';
-      this.isAdmin = false;
       this.unitList = [];
       this.uuid = null;
       this.snapshot = this.ownerSnapshot();
@@ -113,7 +110,6 @@ export class OwnerPanelComponent implements OnChanges {
     this.csz = this.owner.csz ?? '';
     this.cell = this.owner.cell ?? '';
     this.email = this.owner.email ?? '';
-    this.isAdmin = !!this.owner.is_admin;
     this.unitList = [...(this.owner.unitList ?? [])];
     this.uuid = this.owner.uuid;
     this.snapshot = this.ownerSnapshot();
@@ -359,28 +355,6 @@ export class OwnerPanelComponent implements OnChanges {
         refresh_token: adminSession.refresh_token,
       });
     }
-  }
-
-    async saveAdmin() {
-    if (!this.ownerId) {
-      this.error = 'Save the owner record first.';
-      return;
-    }
-    this.savingAdmin = true;
-    const { error } = await this.supabase.client
-      .from('owners')
-      .update({
-        is_admin: this.isAdmin,
-        updated_by: this.supabase.user()?.email ?? null,
-      })
-      .eq('owner_id', this.ownerId);
-    this.savingAdmin = false;
-    if (error) {
-      this.error = error.message;
-      return;
-    }
-    this.message = this.isAdmin ? 'Admin access on.' : 'Admin access off.';
-    this.saved.emit(this.ownerId);
   }
 
     async deleteOwner() {

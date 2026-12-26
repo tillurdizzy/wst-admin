@@ -34,15 +34,6 @@
         [loading]="savingOwner"
         (onClick)="saveOwner()"
       />
-      <label class="toggle-chip" for="is-admin">
-        <p-checkbox
-          [binary]="true"
-          [(ngModel)]="isAdmin"
-          (ngModelChange)="saveAdmin()"
-          inputId="is-admin"
-        />
-        <span>Admin</span>
-      </label>
     </div>
   </div>
 
@@ -86,7 +77,9 @@
       </div>
     </div>
     <div class="unit-owner" *ngIf="currentUnitOwner">{{ currentUnitOwner }}</div>
-    <div class="hint" *ngIf="mode === 'new'">Unit is required. It is saved when you click Create.</div>
+    <div class="hint" *ngIf="mode === 'new'">
+      Unit is required and is saved when you click Create Owner. Assigning a unit number will remove the previous owner from that unit and transfer it to this owner.
+    </div>
   </div>
 
   <div class="subcard col-auth">

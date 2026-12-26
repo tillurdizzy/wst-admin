@@ -24,7 +24,7 @@
         <li>The table at the top is your working list showing the key fields for that section.</li>
         <li><strong>Search</strong> and <strong>Presets</strong> filter and sort the table — they never modify the database on their own.</li>
         <li>Click any row on Owners, Units, or Parking to open its detail panel below the table for editing.</li>
-        <li>Nothing is saved until you click a Save button or toggle an immediate-save checkbox (<strong>Admin</strong> or <strong>Owner occupied</strong>).</li>
+        <li>Nothing is saved until you click a Save button or toggle the immediate-save <strong>Owner occupied</strong> checkbox.</li>
       </ul>
     </section>
 
@@ -88,20 +88,19 @@
         <div>
           <h4>Presets</h4>
           <ul>
+            <li><strong>Sort by unit / last name / first name</strong> — all owners ordered by unit, last name, or first name.</li>
             <li><strong>All owners</strong> — every owner row.</li>
-            <li><strong>Admins</strong> — owners marked Admin.</li>
             <li><strong>No email</strong> — no email on the owner row.</li>
             <li><strong>No Auth uuid</strong> — no website login yet.</li>
             <li><strong>No unit linked</strong> — not assigned to a unit (safe cleanup list).</li>
             <li><strong>Offsite owners</strong> — mailing street does not contain Chimney or Burdine.</li>
-            <li><strong>Sort by first name / last name / unit</strong> — same list, different order.</li>
           </ul>
         </div>
 
         <div>
           <h4>Detail Panel Sections</h4>
           <ul>
-            <li><strong>1. Owner Details</strong> — first name (required; may be a business), last name, street, city/state/zip, phone. Save writes only these fields. <strong>Admin</strong> saves immediately — grant only to Board members and trusted managers.</li>
+            <li><strong>1. Owner Details</strong> — first name (required; may be a business), last name, street, city/state/zip, phone. Save writes only these fields.</li>
             <li><strong>2. Units</strong> — toggle <em>Owner occupied</em> to save immediately. <em>Assign unit</em> moves that unit to this owner; the previous owner loses the unit without inserting duplicate link rows.</li>
             <li><strong>3. Email &amp; Login</strong> — enter an email and click <strong>Save Email &amp; Create Login</strong> to create a resident login with temporary password <strong>123456</strong>. Once linked, email is locked so Auth stays in sync.</li>
             <li><strong>4. Record Activity</strong> — shows last saved timestamp, who updated it, and <strong>Delete Owner</strong> (enabled only when no units are linked).</li>
