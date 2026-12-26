@@ -3,72 +3,91 @@
 }
 
 .panel {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 600px));
-  justify-content: start;
+  grid-template-columns: 1.45fr 1fr 1.2fr;
   gap: 1rem;
-  min-height: 280px;
+  min-height: 250px;
 }
 
-.col {
+.subcard {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.65rem;
   min-width: 0;
-  max-width: 600px;
+  padding: 0.9rem 1rem;
+  background: var(--wst-surface-subtle);
+  border: 1px solid var(--wst-border);
+  border-radius: 10px;
 }
 
-.col-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--p-primary-color) 12%, white);
-  border-radius: 10px;
-  padding: 0.35rem 0.5rem;
+.confirmed-pill {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .unit-num {
   font-size: 1.25rem;
   font-weight: 700;
+  color: var(--wst-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arrow {
+  color: var(--wst-teal);
+}
+
+.explain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
 .explain {
+  margin: 0;
   font-size: 0.82rem;
-  line-height: 1.35;
-  color: var(--p-text-muted-color);
+  line-height: 1.45;
+  color: var(--wst-text-secondary);
 }
 
-.hint,
-.panel-msg {
-  font-size: 0.8rem;
-  color: var(--p-text-muted-color);
-  margin: 0.25rem 0 0;
-}
-
-.panel-msg.err {
-  color: #b91c1c;
-}
-
-.edit-fields {
+.info-card {
+  padding: 0.75rem 0.85rem;
+  background: #ffffff;
+  border: 1px solid var(--wst-border);
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
-.edit-fields label {
+.info-primary {
+  font-size: 0.95rem;
   font-weight: 600;
-  margin-top: 0.3rem;
+  color: var(--wst-text);
 }
 
-.edit-fields input {
-  width: 100%;
-  box-sizing: border-box;
+.info-sub {
+  font-size: 0.84rem;
+  color: var(--wst-text-secondary);
 }
 
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+.col-footer {
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+.dialog-note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--wst-text-secondary);
+}
+
+.swap-hint {
+  font-size: 0.82rem;
+  color: var(--wst-teal-hover);
+  font-weight: 500;
 }

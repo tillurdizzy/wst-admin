@@ -1,62 +1,71 @@
-<div class="units-page">
-  <div class="toolbar card">
-    <div class="title-block">
-      <h2>Units</h2>
-      <span class="row-count">{{ filtered.length }} of {{ units.length }} units</span>
+<div class="wst-page">
+  <div class="wst-card wst-toolbar">
+    <div class="wst-toolbar-left">
+      <h2 class="wst-page-title">Units</h2>
+      <span class="wst-count-pill">{{ filtered.length }} of {{ units.length }} units</span>
     </div>
-    <div class="toolbar-right">
-      <label>Search</label>
-      <input
-        pInputText
-        class="search-input"
-        [ngModel]="search"
-        (ngModelChange)="onSearchInput($event)"
-        inputmode="numeric"
-        placeholder="Unit #"
-      />
-      <label>Presets</label>
-      <p-select
-        [options]="presets"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="preset"
-        (ngModelChange)="onPreset()"
-        styleClass="preset-select"
-      />
+    <div class="wst-toolbar-right">
+      <div class="wst-control">
+        <span class="wst-control-label">Search</span>
+        <span class="wst-search-box">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            [ngModel]="search"
+            (ngModelChange)="onSearchInput($event)"
+            inputmode="numeric"
+            placeholder="Unit #..."
+          />
+        </span>
+      </div>
+      <div class="wst-control">
+        <span class="wst-control-label">Presets</span>
+        <p-select
+          [options]="presets"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="preset"
+          (ngModelChange)="onPreset()"
+          styleClass="preset-select"
+        />
+      </div>
     </div>
   </div>
 
-  <p class="load-error" *ngIf="loadError">{{ loadError }}</p>
+  <p class="wst-load-error" *ngIf="loadError">{{ loadError }}</p>
 
-  <div class="card table-card">
+  <div class="wst-card wst-table-card">
     <p-table
       [value]="filtered"
       [loading]="loading"
       [scrollable]="true"
-      scrollHeight="300px"
+      scrollHeight="380px"
       dataKey="unit"
       selectionMode="single"
       [(selection)]="selected"
       (onRowSelect)="onRowSelect($event)"
-      styleClass="p-datatable-sm units-table"
-      [tableStyle]="{ width: '70rem', 'table-layout': 'fixed' }"
+      styleClass="p-datatable-sm wst-table"
     >
       <ng-template #header>
         <tr>
-          <th style="width: 6rem">Unit</th>
-          <th style="width: 16rem">Owner</th>
-          <th style="width: 18rem">Street</th>
-          <th style="width: 14rem">CSZ</th>
-          <th style="width: 8rem">Occupied</th>
+          <th style="width: 9%">Unit</th>
+          <th style="width: 24%">Owner</th>
+          <th style="width: 28%">Street</th>
+          <th style="width: 26%">Owner CSZ</th>
+          <th style="width: 13%">Occupancy</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
         <tr [pSelectableRow]="row">
-          <td>{{ row.unit }}</td>
+          <td class="tabular unit-cell">#{{ row.unit }}</td>
           <td>{{ row.ownerName }}</td>
           <td>{{ row.street }}</td>
-          <td>{{ row.csz }}</td>
-          <td>{{ row.owner_occupied ? 'Owner' : 'Tenant' }}</td>
+          <td>{{ row.owner?.csz }}</td>
+          <td>
+            <span class="wst-badge" [ngClass]="row.owner_occupied ? 'teal' : 'amber'">
+              {{ row.owner_occupied ? 'Owner' : 'Tenant' }}
+            </span>
+          </td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
@@ -65,11 +74,22 @@
         </tr>
       </ng-template>
     </p-table>
-    <p class="hint">Select a unit to view details below.</p>
+    <div class="wst-table-footer">
+      <span>Select a unit to inspect or edit owner, residents, and vehicles below.</span>
+      <span class="tabular">{{ filtered.length }} shown</span>
+    </div>
   </div>
 
-    <section class="card selected" *ngIf="selected">
-    <h3>Selected Unit</h3>
+  <section class="wst-card wst-selected-card" *ngIf="selected">
+    <div class="wst-selected-header">
+      <h3>
+        <i class="pi pi-home"></i>
+        <span>Unit #{{ selected.unit }}</span>
+        <span class="wst-badge" [ngClass]="selected.owner_occupied ? 'teal' : 'amber'">
+          {{ selected.owner_occupied ? 'Owner Occupied' : 'Tenant Occupied' }}
+        </span>
+      </h3>
+    </div>
     <app-unit-panel [unitRow]="selected" (changed)="load()" />
   </section>
 </div>

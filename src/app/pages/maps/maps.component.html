@@ -1,46 +1,106 @@
-<div class="maps-page">
-  <div class="card">
-    <h2>Maps</h2>
-    <div class="btn-row">
-      <p-button label="Units" (onClick)="openPdf('units')" />
-      <p-button label="Hot Water" (onClick)="openPdf('hotwater')" />
-      <p-button label="Security Cameras" (onClick)="openPdf('cameras')" />
+<div class="wst-page maps-page">
+  <div class="wst-card wst-toolbar">
+    <div class="wst-toolbar-left">
+      <h2 class="wst-page-title">Property Maps</h2>
+      <div class="map-tabs">
+        <button
+          *ngFor="let map of maps"
+          type="button"
+          class="map-tab"
+          [class.active]="activeMap.id === map.id"
+          (click)="selectMap(map)"
+        >
+          <i class="pi" [ngClass]="map.icon"></i>
+          <span>{{ map.label }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wst-toolbar-right">
+      <div class="zoom-controls">
+        <p-button
+          icon="pi pi-search-minus"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="zoomOut()"
+          title="Zoom out"
+        />
+        <span class="zoom-readout tabular">{{ currentZoomPercent }}%</span>
+        <p-button
+          icon="pi pi-search-plus"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="zoomIn()"
+          title="Zoom in"
+        />
+        <p-button
+          label="Fit Page"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="fitPage()"
+        />
+        <p-button
+          label="Fit Width"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="fitWidth()"
+        />
+      </div>
+      <p-button
+        label="Open PDF"
+        icon="pi pi-external-link"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        (onClick)="openInNewTab()"
+      />
+    </div>
+  </div>
+
+  <div class="wst-card viewer-card">
+    <div class="viewer-bar">
+      <div class="viewer-title">
+        <i class="pi" [ngClass]="activeMap.icon"></i>
+        <strong>{{ activeMap.label }}</strong>
+        <span class="viewer-desc">{{ activeMap.description }}</span>
+      </div>
+      <span class="viewer-tip">Tip: Drag to pan when zoomed in, or hold Ctrl + scroll wheel to zoom smoothly.</span>
+    </div>
+
+    <div class="viewer-stage">
+      <ngx-extended-pdf-viewer
+        [src]="activeMap.src"
+        [height]="'calc(100vh - 185px)'"
+        [(zoom)]="zoom"
+        (currentZoomFactor)="onZoomChange($event)"
+        [minZoom]="0.25"
+        [maxZoom]="5"
+        [handTool]="true"
+        [showToolbar]="true"
+        [showHandToolButton]="true"
+        [showPrintButton]="true"
+        [showZoomButtons]="true"
+        [showZoomDropdown]="true"
+        [showDownloadButton]="true"
+        [showOpenFileButton]="false"
+        [showDrawEditor]="false"
+        [showTextEditor]="false"
+        [showStampEditor]="false"
+        [showHighlightEditor]="false"
+        [showRotateButton]="true"
+        [showPagingButtons]="false"
+        [showPresentationModeButton]="false"
+        [showSidebarButton]="false"
+        [showFindButton]="false"
+        [showSpreadButton]="false"
+        [showPropertiesButton]="false"
+        [showSecondaryToolbarButton]="false"
+        [textLayer]="false"
+      />
     </div>
   </div>
 </div>
-
-<p-dialog
-  [(visible)]="pdfVisible"
-  [header]="pdfTitle"
-  [modal]="true"
-  [dismissableMask]="true"
-  [style]="{ width: '90vw', height: '90vh' }"
-  [contentStyle]="{ height: '100%', padding: '0', overflow: 'hidden' }"
->
-  <ngx-extended-pdf-viewer
-    *ngIf="pdfVisible && pdfSrc"
-    [src]="pdfSrc"
-    [height]="'80vh'"
-    [handTool]="true"
-    [showToolbar]="true"
-    [showHandToolButton]="true"
-    [showPrintButton]="true"
-    [showDownloadButton]="false"
-    [showOpenFileButton]="false"
-    [showDrawEditor]="false"
-    [showTextEditor]="false"
-    [showStampEditor]="false"
-    [showHighlightEditor]="false"
-    [showRotateButton]="false"
-    [showPagingButtons]="false"
-    [showZoomButtons]="true"
-    [showPresentationModeButton]="false"
-    [showSidebarButton]="false"
-    [showFindButton]="false"
-    [showSpreadButton]="false"
-    [showPropertiesButton]="false"
-    [showSecondaryToolbarButton]="false"
-    [zoom]="'page-height'"
-    [textLayer]="false"
-  />
-</p-dialog>

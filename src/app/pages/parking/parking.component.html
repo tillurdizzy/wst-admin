@@ -1,58 +1,64 @@
-<div class="parking-page">
-  <div class="toolbar card">
-    <div class="title-block">
-      <h2>Parking</h2>
-      <span class="row-count">{{ filtered.length }} of {{ spaces.length }} spaces</span>
+<div class="wst-page">
+  <div class="wst-card wst-toolbar">
+    <div class="wst-toolbar-left">
+      <h2 class="wst-page-title">Parking</h2>
+      <span class="wst-count-pill">{{ filtered.length }} of {{ spaces.length }} spaces</span>
     </div>
-    <div class="toolbar-right">
-      <p-button label="Parking Space Map" (onClick)="openPdf('map')" />
-      <p-button label="Parking Form" (onClick)="openPdf('form')" />
-      <label>Search</label>
-      <input pInputText class="search-input" [(ngModel)]="search" (ngModelChange)="onSearch()" />
-      <label>Presets</label>
-      <p-select
-        [options]="presets"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="preset"
-        (ngModelChange)="onPreset()"
-        styleClass="preset-select"
-      />
+    <div class="wst-toolbar-right">
+      <p-button label="Space Map" icon="pi pi-map" severity="secondary" [outlined]="true" (onClick)="openPdf('map')" />
+      <p-button label="Parking Form" icon="pi pi-file-pdf" severity="secondary" [outlined]="true" (onClick)="openPdf('form')" />
+      <div class="wst-control">
+        <span class="wst-control-label">Search</span>
+        <span class="wst-search-box">
+          <i class="pi pi-search"></i>
+          <input pInputText placeholder="Space, unit, owner, tag..." [(ngModel)]="search" (ngModelChange)="onSearch()" />
+        </span>
+      </div>
+      <div class="wst-control">
+        <span class="wst-control-label">Presets</span>
+        <p-select
+          [options]="presets"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="preset"
+          (ngModelChange)="onPreset()"
+          styleClass="preset-select"
+        />
+      </div>
     </div>
   </div>
 
-  <p class="load-error" *ngIf="loadError">{{ loadError }}</p>
+  <p class="wst-load-error" *ngIf="loadError">{{ loadError }}</p>
 
-  <div class="card table-card">
+  <div class="wst-card wst-table-card">
     <p-table
       [value]="filtered"
       [loading]="loading"
       [scrollable]="true"
-      scrollHeight="300px"
+      scrollHeight="380px"
       dataKey="space"
       selectionMode="single"
       [(selection)]="selected"
       (onRowSelect)="onRowSelect($event)"
-      styleClass="p-datatable-sm parking-table"
-      [tableStyle]="{ width: '70rem', 'table-layout': 'fixed' }"
+      styleClass="p-datatable-sm wst-table"
     >
       <ng-template #header>
         <tr>
-          <th style="width: 8rem">Space ID</th>
-          <th style="width: 7rem">Unit</th>
-          <th style="width: 14rem">Vehicle Owner</th>
-          <th style="width: 10rem">License Tag</th>
-          <th style="width: 10rem">Make</th>
-          <th style="width: 10rem">Model</th>
-          <th style="width: 8rem">Color</th>
+          <th style="width: 11%">Space ID</th>
+          <th style="width: 9%">Unit</th>
+          <th style="width: 24%">Vehicle Owner</th>
+          <th style="width: 14%">License Tag</th>
+          <th style="width: 15%">Make</th>
+          <th style="width: 15%">Model</th>
+          <th style="width: 12%">Color</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
         <tr [pSelectableRow]="row">
-          <td>{{ row.space }}</td>
-          <td>{{ row.unit }}</td>
+          <td class="tabular space-cell">{{ row.space }}</td>
+          <td class="tabular">{{ row.unit }}</td>
           <td>{{ row.name }}</td>
-          <td>{{ row.tag }}</td>
+          <td class="tabular">{{ row.tag }}</td>
           <td>{{ row.make }}</td>
           <td>{{ row.model }}</td>
           <td>{{ row.color }}</td>
@@ -64,11 +70,23 @@
         </tr>
       </ng-template>
     </p-table>
-    <p class="hint">Select a space to view details below.</p>
+    <div class="wst-table-footer">
+      <span>Select a space to edit vehicle details, assign a 600+ overflow space, or swap unit assignments below.</span>
+      <span class="tabular">{{ filtered.length }} shown</span>
+    </div>
   </div>
 
-  <section class="card selected" *ngIf="selected">
-    <h3>Selected Space</h3>
+  <section class="wst-card wst-selected-card" *ngIf="selected">
+    <div class="wst-selected-header">
+      <h3>
+        <i class="pi pi-car"></i>
+        <span>Space {{ selected.space }}</span>
+        <span class="wst-badge" [ngClass]="selected.space >= 600 ? 'blue' : 'teal'">
+          {{ selected.space >= 600 ? 'Registered / Extra' : 'Unit Space' }}
+        </span>
+        <span class="wst-badge slate" *ngIf="selected.unit">Unit #{{ selected.unit }}</span>
+      </h3>
+    </div>
     <app-parking-panel [spaceRow]="selected" (changed)="load()" />
   </section>
 </div>
@@ -78,18 +96,21 @@
   [header]="pdfTitle"
   [modal]="true"
   [dismissableMask]="true"
-  [style]="{ width: '90vw', height: '90vh' }"
+  [style]="{ width: '92vw', height: '92vh' }"
   [contentStyle]="{ height: '100%', padding: '0', overflow: 'hidden' }"
 >
   <ngx-extended-pdf-viewer
     *ngIf="pdfVisible && pdfSrc"
     [src]="pdfSrc"
-    [height]="'80vh'"
+    [height]="'84vh'"
     [handTool]="true"
+    [minZoom]="0.25"
+    [maxZoom]="5"
     [showToolbar]="true"
     [showHandToolButton]="true"
     [showPrintButton]="true"
     [showZoomButtons]="true"
+    [showZoomDropdown]="true"
     [showDownloadButton]="false"
     [showOpenFileButton]="false"
     [showDrawEditor]="false"
@@ -104,7 +125,7 @@
     [showSpreadButton]="false"
     [showPropertiesButton]="false"
     [showSecondaryToolbarButton]="false"
-    [zoom]="'page-height'"
+    [zoom]="'page-fit'"
     [textLayer]="false"
   />
 </p-dialog>

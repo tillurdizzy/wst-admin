@@ -6,9 +6,10 @@ import { UnitsComponent } from './pages/units/units.component';
 import { ParkingComponent } from './pages/parking/parking.component';
 import { ElectionsComponent } from './pages/elections/elections.component';
 import { MapsComponent } from './pages/maps/maps.component';
+import { ArchiveComponent } from './pages/archive/archive.component';
 import { HelpComponent } from './pages/help/help.component';
 import { authGuard } from './auth.guard';
-import { adminGuard } from './admin.guard';
+import { adminGuard, superAdminGuard } from './admin.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -22,7 +23,8 @@ export const routes: Routes = [
       { path: 'units', component: UnitsComponent },
       { path: 'parking', component: ParkingComponent },
       { path: 'maps', component: MapsComponent },
-      { path: 'elections', component: ElectionsComponent },
+      { path: 'archive', component: ArchiveComponent },
+      { path: 'elections', component: ElectionsComponent, canActivate: [superAdminGuard] },
       { path: 'help', component: HelpComponent },
     ],
   },

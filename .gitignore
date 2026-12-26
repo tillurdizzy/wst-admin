@@ -41,3 +41,6 @@ testem.log
 .DS_Store
 Thumbs.db
 wst-admin dashboard.zip
+.env.local
+data/archive_index.jsonl
+

@@ -18,6 +18,17 @@ export const adminGuard: CanActivateFn = async () => {
   return false;
 };
 
+export const superAdminGuard: CanActivateFn = async () => {
+  const supabase = inject(SupabaseService);
+  const router = inject(Router);
+  const allowed = await supabase.checkIsSuperAdmin();
+  if (allowed) {
+    return true;
+  }
+  await router.navigate(['/owners']);
+  return false;
+};
+
 @Injectable({ providedIn: 'root' })
 export class AdminGuard {
   constructor(

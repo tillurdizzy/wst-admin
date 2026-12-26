@@ -1,66 +1,91 @@
-<div class="elections-page">
-  <div class="toolbar card">
-    <div class="title-block">
-      <h2>Elections</h2>
-      <span class="row-count">{{ filtered.length }} of {{ rows.length }} owners</span>
-      <span class="voting-for">Voting FOR: {{ votingFor }}%</span>
+<div class="wst-page">
+  <div class="wst-card wst-toolbar">
+    <div class="wst-toolbar-left">
+      <h2 class="wst-page-title">Elections</h2>
+      <span class="wst-count-pill">{{ filtered.length }} of {{ rows.length }} owners</span>
+      <span class="wst-metric-pill">
+        <i class="pi pi-chart-pie"></i>
+        Voting FOR: {{ votingFor }}%
+      </span>
     </div>
-    <div class="toolbar-right">
-      <label>Search</label>
-      <input pInputText class="search-input" [(ngModel)]="search" (ngModelChange)="onSearch()" />
-      <label>Presets</label>
-      <p-select
-        [options]="presets"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="preset"
-        (ngModelChange)="onPreset()"
-        styleClass="preset-select"
-      />
+    <div class="wst-toolbar-right">
+      <div class="wst-control">
+        <span class="wst-control-label">Search</span>
+        <span class="wst-search-box">
+          <i class="pi pi-search"></i>
+          <input pInputText placeholder="Name, unit, phone, email..." [(ngModel)]="search" (ngModelChange)="onSearch()" />
+        </span>
+      </div>
+      <div class="wst-control">
+        <span class="wst-control-label">Presets</span>
+        <p-select
+          [options]="presets"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="preset"
+          (ngModelChange)="onPreset()"
+          styleClass="preset-select"
+        />
+      </div>
     </div>
   </div>
 
-  <p class="load-error" *ngIf="loadError">{{ loadError }}</p>
+  <p class="wst-load-error" *ngIf="loadError">{{ loadError }}</p>
 
-  <div class="card table-card">
+  <div class="wst-card wst-table-card">
     <p-table
       [value]="filtered"
       [loading]="loading"
       [scrollable]="true"
-      scrollHeight="280px"
+      scrollHeight="360px"
       dataKey="ownerId"
       selectionMode="single"
       [(selection)]="selected"
       (onRowSelect)="onRowSelect($event)"
-      styleClass="p-datatable-sm elections-table"
-      [tableStyle]="{ width: '81rem', 'table-layout': 'fixed' }"
+      styleClass="p-datatable-sm wst-table"
     >
       <ng-template #header>
         <tr>
-          <th style="width: 14rem">Name</th>
-          <th style="width: 6rem">Unit</th>
-          <th style="width: 9rem">Phone</th>
-          <th style="width: 15rem">Email</th>
-          <th style="width: 6rem">Vote</th>
-          <th style="width: 7rem">Proxy</th>
-          <th style="width: 6rem">Message</th>
-          <th style="width: 6rem">Email</th>
-          <th style="width: 6rem">USPS</th>
-          <th style="width: 6rem">SignNow</th>
+          <th style="width: 15%">Name</th>
+          <th style="width: 6%">Unit</th>
+          <th style="width: 11%">Phone</th>
+          <th style="width: 19%">Email</th>
+          <th style="width: 8%">Vote</th>
+          <th style="width: 9%">Proxy</th>
+          <th style="width: 8%">Message</th>
+          <th style="width: 8%">Sent Email</th>
+          <th style="width: 8%">USPS</th>
+          <th style="width: 8%">SignNow</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
         <tr [pSelectableRow]="row">
           <td>{{ row.name }}</td>
-          <td>{{ row.units }}</td>
-          <td>{{ row.phone }}</td>
+          <td class="tabular">{{ row.units }}</td>
+          <td class="tabular">{{ row.phone }}</td>
           <td>{{ row.email }}</td>
-          <td>{{ row.vote }}</td>
-          <td>{{ row.proxy }}</td>
-          <td>{{ formatMonthDay(row.message) }}</td>
-          <td>{{ formatMonthDay(row.gmail) }}</td>
-          <td>{{ formatMonthDay(row.usps) }}</td>
-          <td>{{ formatMonthDay(row.sign_now) }}</td>
+          <td>
+            <span
+              *ngIf="row.vote"
+              class="wst-badge"
+              [ngClass]="row.vote.toUpperCase().includes('FOR') ? 'green' : row.vote.toUpperCase() === 'AGAINST' ? 'red' : 'slate'"
+            >
+              {{ row.vote }}
+            </span>
+          </td>
+          <td>
+            <span
+              *ngIf="row.proxy"
+              class="wst-badge"
+              [ngClass]="row.proxy === 'Collected' ? 'teal' : row.proxy === 'Promised' ? 'amber' : 'slate'"
+            >
+              {{ row.proxy }}
+            </span>
+          </td>
+          <td class="tabular">{{ formatMonthDay(row.message) }}</td>
+          <td class="tabular">{{ formatMonthDay(row.gmail) }}</td>
+          <td class="tabular">{{ formatMonthDay(row.usps) }}</td>
+          <td class="tabular">{{ formatMonthDay(row.sign_now) }}</td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
@@ -69,40 +94,72 @@
         </tr>
       </ng-template>
     </p-table>
+    <div class="wst-table-footer">
+      <span>Select an owner to record contact status, log outreach actions, or review history below.</span>
+      <span class="tabular">{{ filtered.length }} shown</span>
+    </div>
   </div>
 
-  <section class="card selected" *ngIf="selected">
-    <h3>{{ selected.name }} · Unit {{ selected.units || 'none' }}</h3>
+  <section class="wst-card wst-selected-card" *ngIf="selected">
+    <div class="wst-selected-header">
+      <h3>
+        <i class="pi pi-check-square"></i>
+        <span>{{ selected.name }}</span>
+        <span class="wst-badge teal tabular">Unit {{ selected.units || 'none' }}</span>
+        <span class="selected-contact tabular" *ngIf="selected.phone || selected.email">
+          {{ selected.phone || '' }}{{ selected.phone && selected.email ? ' · ' : '' }}{{ selected.email || '' }}
+        </span>
+      </h3>
+    </div>
+
     <div class="panel-grid">
-      <div class="col flags">
-        <div class="col-title">Contact Summary</div>
-        <label class="flag" *ngFor="let flag of contactFlags">
-          <p-radiobutton [name]="'status-' + selected.ownerId" [value]="flag" [(ngModel)]="contactChoice" [inputId]="'flag-' + flag" />
-          <span>{{ flag }}</span>
-        </label>
-        <p-button label="Submit" [loading]="savingContact" (onClick)="saveContact()" />
-        <p class="ok" *ngIf="contactMessage">{{ contactMessage }}</p>
+      <div class="subcard flags">
+        <div class="wst-col-title">
+          <i class="pi pi-list-check col-icon"></i>
+          <span>Contact Summary</span>
+        </div>
+        <div class="flag-list">
+          <label class="flag" *ngFor="let flag of contactFlags" [for]="'flag-' + flag">
+            <p-radiobutton [name]="'status-' + selected.ownerId" [value]="flag" [(ngModel)]="contactChoice" [inputId]="'flag-' + flag" />
+            <span>{{ flag }}</span>
+          </label>
+        </div>
+        <div class="col-footer">
+          <p-button label="Submit Status" icon="pi pi-check" size="small" [loading]="savingContact" (onClick)="saveContact()" />
+          <p class="wst-msg-ok inline-msg" *ngIf="contactMessage">{{ contactMessage }}</p>
+        </div>
       </div>
 
-      <div class="col">
-        <div class="col-title">Actions</div>
+      <div class="subcard actions-col">
+        <div class="wst-col-title">
+          <i class="pi pi-send col-icon"></i>
+          <span>Actions</span>
+        </div>
+        <label class="wst-field-label">Log Outreach Action</label>
         <p-select
           [options]="actionChoices"
           optionLabel="label"
           optionValue="value"
           [(ngModel)]="canvasGroup"
-          placeholder="Select"
+          placeholder="Select an action"
+          styleClass="action-select"
         />
-        <p-button label="Submit" [loading]="savingGroup" (onClick)="saveGroup()" />
-        <p class="ok" *ngIf="groupMessage">{{ groupMessage }}</p>
+        <div class="col-footer">
+          <p-button label="Submit Action" icon="pi pi-send" size="small" [loading]="savingGroup" (onClick)="saveGroup()" />
+          <p class="wst-msg-ok inline-msg" *ngIf="groupMessage">{{ groupMessage }}</p>
+        </div>
       </div>
 
-      <div class="col history">
-        <div class="col-title">Contact History</div>
-        <textarea pTextarea [ngModel]="selected.notes || ''" rows="10" readonly></textarea>
+      <div class="subcard history">
+        <div class="wst-col-title">
+          <i class="pi pi-history col-icon"></i>
+          <span>Contact History</span>
+        </div>
+        <textarea pTextarea [ngModel]="selected.notes || ''" rows="10" readonly placeholder="No contact history recorded yet."></textarea>
       </div>
     </div>
-    <p class="err" *ngIf="error">{{ error }}</p>
+
+    <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </section>
 </div>
 

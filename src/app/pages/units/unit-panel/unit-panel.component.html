@@ -1,158 +1,218 @@
 <section class="panel">
-  <div class="col col-unit">
-    <div class="col-title">Unit</div>
-    <div class="unit-num">#{{ unitRow?.unit }}</div>
-    <div>{{ unitRow?.street }}</div>
-    <div>Bedrooms: {{ unitRow?.bdrms ?? '—' }}</div>
-    <div>Square Feet: {{ unitRow?.sqft ?? '—' }}</div>
-    <div>Legal Description Unit #: {{ unitRow?.num ?? '—' }}</div>
+  <div class="subcard col-unit">
+    <div class="wst-col-title">
+      <i class="pi pi-info-circle col-icon"></i>
+      <span>Unit Facts</span>
+    </div>
+    <div class="unit-num tabular">#{{ unitRow?.unit }}</div>
+    <div class="unit-street">{{ unitRow?.street || '—' }}</div>
+    <div class="fact-list">
+      <div class="fact-row">
+        <span class="fact-label">Bedrooms</span>
+        <span class="fact-val tabular">{{ unitRow?.bdrms ?? '—' }}</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Square Feet</span>
+        <span class="fact-val tabular">{{ unitRow?.sqft ?? '—' }}</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Legal Unit #</span>
+        <span class="fact-val tabular">{{ unitRow?.num ?? '—' }}</span>
+      </div>
+    </div>
   </div>
 
-  <div class="col col-owner">
-    <div class="col-title">
-      Owner
-      <span class="status-dot" [class.green]="ownerConfirmed" [class.red]="!ownerConfirmed"></span>
-      <i class="pi auth-key" [ngClass]="ownerHasAuth ? 'pi-key auth-yes' : 'pi-ban auth-no'"></i>
+  <div class="subcard col-owner">
+    <div class="wst-col-title">
+      <i class="pi pi-user col-icon"></i>
+      <span>Owner</span>
+      <span class="title-indicators">
+        <span class="status-dot" [class.green]="ownerConfirmed" [class.red]="!ownerConfirmed" [title]="ownerConfirmed ? 'Confirmed' : 'Unconfirmed'"></span>
+        <i class="pi auth-key" [ngClass]="ownerHasAuth ? 'pi-key auth-yes' : 'pi-ban auth-no'" [title]="ownerHasAuth ? 'Website login linked' : 'No website login'"></i>
+      </span>
     </div>
     <ng-container *ngIf="unitRow?.owner as owner; else noOwner">
-      <div class="person">
-        <p-button label="edit" severity="secondary" size="small" (onClick)="openEditOwnerDialog()" />
-        <div>
-          <div>{{ owner.firstname }} {{ owner.lastname }}</div>
-          <div>{{ owner.street }}</div>
-          <div>{{ owner.csz }}</div>
-          <div>{{ owner.cell }}</div>
-          <div>{{ owner.email }}</div>
+      <div class="item-card">
+        <div class="item-body">
+          <div class="item-name">{{ owner.firstname }} {{ owner.lastname }}</div>
+          <div class="item-line" *ngIf="owner.street">{{ owner.street }}</div>
+          <div class="item-line" *ngIf="owner.csz">{{ owner.csz }}</div>
+          <div class="item-line tabular" *ngIf="owner.cell">{{ owner.cell }}</div>
+          <div class="item-line" *ngIf="owner.email">{{ owner.email }}</div>
         </div>
+        <p-button icon="pi pi-pencil" label="Edit" severity="secondary" size="small" [outlined]="true" (onClick)="openEditOwnerDialog()" />
       </div>
     </ng-container>
     <ng-template #noOwner>
-      <div>No owner linked</div>
+      <p class="empty-note">No owner linked.</p>
     </ng-template>
-    <p-button label="Assign New Owner" (onClick)="openOwnerDialog()" />
+    <div class="col-footer">
+      <p-button label="Assign New Owner" icon="pi pi-user-plus" size="small" (onClick)="openOwnerDialog()" />
+    </div>
   </div>
 
-  <div class="col col-people">
-    <div class="col-title">
-      {{ residentLabel }}
-      <span
-        class="status-dot"
-        [class.green]="residentsStatus === 'green'"
-        [class.red]="residentsStatus === 'red'"
-        [class.yellow]="residentsStatus === 'yellow'"
-      ></span>
+  <div class="subcard col-people">
+    <div class="wst-col-title">
+      <i class="pi pi-users col-icon"></i>
+      <span>{{ residentLabel }}</span>
+      <span class="title-indicators">
+        <span
+          class="status-dot"
+          [class.green]="residentsStatus === 'green'"
+          [class.red]="residentsStatus === 'red'"
+          [class.yellow]="residentsStatus === 'yellow'"
+        ></span>
+      </span>
     </div>
-    <div class="person" *ngIf="unitRow?.owner_occupied && unitRow?.owner">
-      <p-button label="edit" severity="secondary" size="small" [disabled]="true" />
-      <div>
-        <div>{{ unitRow?.owner?.firstname }} {{ unitRow?.owner?.lastname }} (Owner)</div>
-        <div>{{ unitRow?.owner?.cell }}</div>
-        <div>{{ unitRow?.owner?.email }}</div>
+    <div class="items-stack">
+      <div class="item-card" *ngIf="unitRow?.owner_occupied && unitRow?.owner">
+        <div class="item-body">
+          <div class="item-name">
+            {{ unitRow?.owner?.firstname }} {{ unitRow?.owner?.lastname }}
+            <span class="wst-badge teal">Owner</span>
+          </div>
+          <div class="item-line tabular" *ngIf="unitRow?.owner?.cell">{{ unitRow?.owner?.cell }}</div>
+          <div class="item-line" *ngIf="unitRow?.owner?.email">{{ unitRow?.owner?.email }}</div>
+        </div>
+        <p-button icon="pi pi-pencil" label="Edit" severity="secondary" size="small" [outlined]="true" [disabled]="true" />
       </div>
-    </div>
-    <div class="person" *ngFor="let r of residents">
-      <p-button label="edit" severity="secondary" size="small" (onClick)="openEditResident(r)" />
-      <div>
-        <div>{{ r.firstname }} {{ r.lastname }}</div>
-        <div>{{ r.cell }}</div>
-        <div>{{ r.email }}</div>
+      <div class="item-card" *ngFor="let r of residents">
+        <div class="item-body">
+          <div class="item-name">{{ r.firstname }} {{ r.lastname }}</div>
+          <div class="item-line tabular" *ngIf="r.cell">{{ r.cell }}</div>
+          <div class="item-line" *ngIf="r.email">{{ r.email }}</div>
+        </div>
+        <p-button icon="pi pi-pencil" label="Edit" severity="secondary" size="small" [outlined]="true" (onClick)="openEditResident(r)" />
       </div>
+      <p class="empty-note" *ngIf="!residents.length && !unitRow?.owner_occupied">No tenants assigned.</p>
     </div>
-    <p class="hint" *ngIf="!residents.length && !unitRow?.owner_occupied">No tenants assigned.</p>
-    <p-button [label]="addPeopleLabel" (onClick)="openResidentDialog()" />
+    <div class="col-footer">
+      <p-button [label]="addPeopleLabel" icon="pi pi-plus" size="small" (onClick)="openResidentDialog()" />
+    </div>
   </div>
 
-  <div class="col col-vehicles">
-    <div class="col-title">
-      Vehicles
-      <span
-        class="status-dot"
-        [class.green]="vehiclesStatus === 'green'"
-        [class.red]="vehiclesStatus === 'red'"
-        [class.yellow]="vehiclesStatus === 'yellow'"
-      ></span>
+  <div class="subcard col-vehicles">
+    <div class="wst-col-title">
+      <i class="pi pi-car col-icon"></i>
+      <span>Vehicles</span>
+      <span class="title-indicators">
+        <span
+          class="status-dot"
+          [class.green]="vehiclesStatus === 'green'"
+          [class.red]="vehiclesStatus === 'red'"
+          [class.yellow]="vehiclesStatus === 'yellow'"
+        ></span>
+      </span>
     </div>
-    <div class="person" *ngFor="let v of vehicles">
-      <p-button label="edit" severity="secondary" size="small" (onClick)="openEditVehicle(v)" />
-      <div>
-        <div>{{ v.make }} {{ v.model }}</div>
-        <div>{{ v.color }}</div>
-        <div>License: {{ v.tag }}</div>
+    <div class="items-stack">
+      <div class="item-card" *ngFor="let v of vehicles">
+        <div class="item-body">
+          <div class="item-name">{{ v.make }} {{ v.model }}</div>
+          <div class="item-line" *ngIf="v.color">{{ v.color }}</div>
+          <div class="item-line tabular">License: <strong>{{ v.tag }}</strong></div>
+        </div>
+        <p-button icon="pi pi-pencil" label="Edit" severity="secondary" size="small" [outlined]="true" (onClick)="openEditVehicle(v)" />
       </div>
+      <p class="empty-note" *ngIf="!vehicles.length">No vehicles assigned.</p>
     </div>
-    <p class="hint" *ngIf="!vehicles.length">No vehicles assigned.</p>
-    <p-button label="Add Vehicle" (onClick)="openVehicleDialog()" />
+    <div class="col-footer">
+      <p-button label="Add Vehicle" icon="pi pi-plus" size="small" (onClick)="openVehicleDialog()" />
+    </div>
   </div>
 </section>
 
-<p class="panel-msg" *ngIf="message">{{ message }}</p>
-<p class="panel-msg err" *ngIf="error && !ownerDialog && !editOwnerDialog && !residentDialog && !vehicleDialog">{{ error }}</p>
+<p class="wst-msg-ok" *ngIf="message">{{ message }}</p>
+<p class="wst-msg-err" *ngIf="error && !ownerDialog && !editOwnerDialog && !residentDialog && !vehicleDialog">{{ error }}</p>
 
 <p-dialog
   [(visible)]="ownerDialog"
-  [header]="'Add New Owner Unit #' + unitRow?.unit"
+  [header]="'Assign New Owner — Unit #' + unitRow?.unit"
   [modal]="true"
-  [style]="{ width: '26rem' }"
+  [style]="{ width: '28rem' }"
 >
-  <div class="edit-fields">
-    <label>First Name</label>
-    <input pInputText [(ngModel)]="ownerForm.firstname" />
-    <label>Last Name</label>
-    <input pInputText [(ngModel)]="ownerForm.lastname" />
-    <label>Email</label>
-    <input pInputText [(ngModel)]="ownerForm.email" />
-    <small>Optional. If you enter one, a login is created (password 123456).</small>
-    <label>Phone</label>
-    <input pInputText [(ngModel)]="ownerForm.cell" />
-    <label>Street</label>
-    <input pInputText [(ngModel)]="ownerForm.street" />
-    <label>City, State, Zip</label>
-    <input pInputText [(ngModel)]="ownerForm.csz" />
-    <div class="check-row">
+  <div class="wst-dialog-fields">
+    <div class="field-group">
+      <label>First Name</label>
+      <input pInputText [(ngModel)]="ownerForm.firstname" />
+    </div>
+    <div class="field-group">
+      <label>Last Name</label>
+      <input pInputText [(ngModel)]="ownerForm.lastname" />
+    </div>
+    <div class="field-group">
+      <label>Email</label>
+      <input pInputText [(ngModel)]="ownerForm.email" />
+      <small>Optional. If entered, a login is created (temp password 123456).</small>
+    </div>
+    <div class="field-group">
+      <label>Phone</label>
+      <input pInputText [(ngModel)]="ownerForm.cell" />
+    </div>
+    <div class="field-group">
+      <label>Street</label>
+      <input pInputText [(ngModel)]="ownerForm.street" />
+    </div>
+    <div class="field-group">
+      <label>City, State, Zip</label>
+      <input pInputText [(ngModel)]="ownerForm.csz" />
+    </div>
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.ownerOccupied" inputId="ao-occ" />
       <label for="ao-occ">Owner Occupied</label>
     </div>
-    <div class="check-row">
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.dataConfirmed" inputId="ao-conf" />
       <label for="ao-conf">Data confirmed</label>
     </div>
-    <p class="panel-msg err" *ngIf="error">{{ error }}</p>
+    <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
     <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="ownerDialog = false" />
-    <p-button label="Submit new owner" [loading]="saving" (onClick)="saveNewOwner()" />
+    <p-button label="Submit New Owner" [loading]="saving" (onClick)="saveNewOwner()" />
   </ng-template>
 </p-dialog>
 
 <p-dialog
   [(visible)]="editOwnerDialog"
-  [header]="'Edit Owner Unit #' + unitRow?.unit"
+  [header]="'Edit Owner — Unit #' + unitRow?.unit"
   [modal]="true"
-  [style]="{ width: '26rem' }"
+  [style]="{ width: '28rem' }"
 >
-  <div class="edit-fields">
-    <label>First Name</label>
-    <input pInputText [(ngModel)]="ownerForm.firstname" />
-    <label>Last Name</label>
-    <input pInputText [(ngModel)]="ownerForm.lastname" />
-    <label>Email</label>
-    <input pInputText [ngModel]="ownerForm.email" [disabled]="true" />
-    <small>Email is changed on the Owners page so Auth stays in sync.</small>
-    <label>Phone</label>
-    <input pInputText [(ngModel)]="ownerForm.cell" />
-    <label>Street</label>
-    <input pInputText [(ngModel)]="ownerForm.street" />
-    <label>City, State, Zip</label>
-    <input pInputText [(ngModel)]="ownerForm.csz" />
-    <div class="check-row">
+  <div class="wst-dialog-fields">
+    <div class="field-group">
+      <label>First Name</label>
+      <input pInputText [(ngModel)]="ownerForm.firstname" />
+    </div>
+    <div class="field-group">
+      <label>Last Name</label>
+      <input pInputText [(ngModel)]="ownerForm.lastname" />
+    </div>
+    <div class="field-group">
+      <label>Email</label>
+      <input pInputText [ngModel]="ownerForm.email" [disabled]="true" />
+      <small>Email is changed on the Owners page so Auth stays in sync.</small>
+    </div>
+    <div class="field-group">
+      <label>Phone</label>
+      <input pInputText [(ngModel)]="ownerForm.cell" />
+    </div>
+    <div class="field-group">
+      <label>Street</label>
+      <input pInputText [(ngModel)]="ownerForm.street" />
+    </div>
+    <div class="field-group">
+      <label>City, State, Zip</label>
+      <input pInputText [(ngModel)]="ownerForm.csz" />
+    </div>
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.ownerOccupied" inputId="eo-occ" />
       <label for="eo-occ">Owner Occupied</label>
     </div>
-    <div class="check-row">
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.dataConfirmed" inputId="eo-conf" />
       <label for="eo-conf">Data confirmed</label>
     </div>
-    <p class="panel-msg err" *ngIf="error">{{ error }}</p>
+    <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
     <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="editOwnerDialog = false" />
@@ -164,28 +224,37 @@
   [header]="editingResidentId ? 'Edit Resident' : 'Add Resident'"
   [(visible)]="residentDialog"
   [modal]="true"
-  [style]="{ width: '24rem' }"
+  [style]="{ width: '26rem' }"
 >
-  <div class="edit-fields">
-    <label>First Name</label>
-    <input pInputText [(ngModel)]="residentForm.firstname" />
-    <label>Last Name</label>
-    <input pInputText [(ngModel)]="residentForm.lastname" />
-    <label>Phone</label>
-    <input pInputText [(ngModel)]="residentForm.cell" />
-    <label>Email</label>
-    <input pInputText [(ngModel)]="residentForm.email" />
-    <div class="check-row">
+  <div class="wst-dialog-fields">
+    <div class="field-group">
+      <label>First Name</label>
+      <input pInputText [(ngModel)]="residentForm.firstname" />
+    </div>
+    <div class="field-group">
+      <label>Last Name</label>
+      <input pInputText [(ngModel)]="residentForm.lastname" />
+    </div>
+    <div class="field-group">
+      <label>Phone</label>
+      <input pInputText [(ngModel)]="residentForm.cell" />
+    </div>
+    <div class="field-group">
+      <label>Email</label>
+      <input pInputText [(ngModel)]="residentForm.email" />
+    </div>
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="residentForm.dataConfirmed" inputId="ar-conf" />
       <label for="ar-conf">Data confirmed</label>
     </div>
-    <p class="panel-msg err" *ngIf="error">{{ error }}</p>
+    <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
     <p-button
       *ngIf="editingResidentId"
       label="Delete"
       severity="danger"
+      [outlined]="true"
       [loading]="saving"
       (onClick)="deleteResident()"
     />
@@ -198,28 +267,37 @@
   [header]="editingVehicleId ? 'Edit Vehicle' : 'Add Vehicle'"
   [(visible)]="vehicleDialog"
   [modal]="true"
-  [style]="{ width: '24rem' }"
+  [style]="{ width: '26rem' }"
 >
-  <div class="edit-fields">
-    <label>Make</label>
-    <input pInputText [(ngModel)]="vehicleForm.make" />
-    <label>Model</label>
-    <input pInputText [(ngModel)]="vehicleForm.model" />
-    <label>Color</label>
-    <input pInputText [(ngModel)]="vehicleForm.color" />
-    <label>License</label>
-    <input pInputText [(ngModel)]="vehicleForm.tag" />
-    <div class="check-row">
+  <div class="wst-dialog-fields">
+    <div class="field-group">
+      <label>Make</label>
+      <input pInputText [(ngModel)]="vehicleForm.make" />
+    </div>
+    <div class="field-group">
+      <label>Model</label>
+      <input pInputText [(ngModel)]="vehicleForm.model" />
+    </div>
+    <div class="field-group">
+      <label>Color</label>
+      <input pInputText [(ngModel)]="vehicleForm.color" />
+    </div>
+    <div class="field-group">
+      <label>License</label>
+      <input pInputText [(ngModel)]="vehicleForm.tag" />
+    </div>
+    <div class="wst-check-row">
       <p-checkbox [binary]="true" [(ngModel)]="vehicleForm.dataConfirmed" inputId="av-conf" />
       <label for="av-conf">Data confirmed</label>
     </div>
-    <p class="panel-msg err" *ngIf="error">{{ error }}</p>
+    <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
     <p-button
       *ngIf="editingVehicleId"
-      label="Delete"
+      label="Clear Vehicle"
       severity="danger"
+      [outlined]="true"
       [loading]="saving"
       (onClick)="deleteVehicle()"
     />

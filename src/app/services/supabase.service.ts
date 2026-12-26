@@ -2,6 +2,8 @@ import { Injectable, signal, computed, OnDestroy } from '@angular/core';
 import { createClient, SupabaseClient, AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 
+export const SUPER_ADMIN_EMAIL = 'tillurdizzy@gmail.com';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -9,6 +11,9 @@ export class SupabaseService implements OnDestroy {
   client: SupabaseClient;
   private userSignal = signal<User | null>(null);
   user = computed(() => this.userSignal());
+  isSuperAdmin = computed(
+    () => (this.userSignal()?.email ?? '').trim().toLowerCase() === SUPER_ADMIN_EMAIL
+  );
   private authListener: { unsubscribe: () => void } | null = null;
 
   constructor() {
@@ -71,11 +76,26 @@ export class SupabaseService implements OnDestroy {
     }
   }
 
+  async checkIsSuperAdmin(): Promise<boolean> {
+    try {
+      const { data, error } = await this.getUser();
+      if (error || !data?.user) {
+        return false;
+      }
+      return (data.user.email ?? '').trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+    } catch {
+      return false;
+    }
+  }
+
   async isAdmin(): Promise<boolean> {
     try {
       const { data, error } = await this.getUser();
       if (error || !data?.user) {
         return false;
+      }
+      if ((data.user.email ?? '').trim().toLowerCase() === SUPER_ADMIN_EMAIL) {
+        return true;
       }
       const { data: owner, error: ownerError } = await this.client
         .from('owners')

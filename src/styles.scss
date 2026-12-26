@@ -1,13 +1,407 @@
 @import 'primeicons/primeicons.css';
 
-html, body {
+:root {
+  --wst-bg: #f1f5f9;
+  --wst-surface: #ffffff;
+  --wst-surface-subtle: #f8fafc;
+  --wst-border: #e2e8f0;
+  --wst-border-strong: #cbd5e1;
+  --wst-text: #0f172a;
+  --wst-text-secondary: #475569;
+  --wst-text-muted: #64748b;
+  --wst-sidebar-bg: #0f172a;
+  --wst-sidebar-surface: #1e293b;
+  --wst-sidebar-border: #1e293b;
+  --wst-teal: #0f766e;
+  --wst-teal-hover: #115e59;
+  --wst-teal-bright: #14b8a6;
+  --wst-teal-soft: #f0fdfa;
+  --wst-teal-border: #99f6e4;
+  --wst-radius: 12px;
+  --wst-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --wst-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
   height: 100%;
   margin: 0;
-  background: #f4f4f5;
-  color: #1f2937;
-  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--wst-bg);
+  color: var(--wst-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   min-height: 100vh;
+}
+
+/* Shared Widescreen Page Layout */
+.wst-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wst-card {
+  width: 100%;
+  background: var(--wst-surface);
+  border: 1px solid var(--wst-border);
+  border-radius: var(--wst-radius);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--wst-shadow-sm);
+}
+
+/* Toolbar */
+.wst-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.wst-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.wst-page-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--wst-text);
+}
+
+.wst-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--wst-surface-subtle);
+  border: 1px solid var(--wst-border);
+  color: var(--wst-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wst-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--wst-teal-soft);
+  border: 1px solid var(--wst-teal-border);
+  color: var(--wst-teal-hover);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wst-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.wst-control {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wst-control-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--wst-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.wst-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wst-search-box > i {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--wst-text-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.wst-search-box > input {
+  padding-left: 2.15rem !important;
+  width: 220px;
+}
+
+/* Full-Width Modern Data Tables */
+.wst-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.wst-table-footer {
+  padding: 0.55rem 1.25rem;
+  background: var(--wst-surface-subtle);
+  border-top: 1px solid var(--wst-border);
+  color: var(--wst-text-muted);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wst-table .p-datatable-table {
+  width: 100% !important;
+  table-layout: fixed;
+}
+
+.wst-table .p-datatable-thead > tr > th {
+  background: var(--wst-surface-subtle);
+  color: var(--wst-text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--wst-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wst-table .p-datatable-tbody > tr {
+  transition: background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.wst-table .p-datatable-tbody > tr > td {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--wst-text);
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wst-table .p-datatable-tbody > tr:hover {
+  background: #f8fafc !important;
+}
+
+.wst-table .p-datatable-tbody > tr.p-datatable-row-selected {
+  background: var(--wst-teal-soft) !important;
+  color: var(--wst-text) !important;
+}
+
+.wst-table .p-datatable-tbody > tr.p-datatable-row-selected > td {
+  color: var(--wst-text);
+  font-weight: 500;
+}
+
+.wst-table .p-datatable-tbody > tr.p-datatable-row-selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--wst-teal);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status Badges */
+.wst-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.wst-badge.teal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.wst-badge.slate {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.wst-badge.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.wst-badge.red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.wst-badge.amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.wst-badge.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* Selected Record Panel */
+.wst-selected-card {
+  padding: 1.15rem 1.35rem;
+}
+
+.wst-selected-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--wst-border);
+}
+
+.wst-selected-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--wst-text);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.wst-col-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--wst-text-secondary);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid var(--wst-border);
+}
+
+.wst-col-title i.col-icon {
+  color: var(--wst-teal);
+  font-size: 0.85rem;
+}
+
+.wst-field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--wst-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.wst-msg-ok {
+  color: #15803d;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.6rem 0 0;
+}
+
+.wst-msg-err {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.6rem 0 0;
+}
+
+.wst-load-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+/* Consistent Dialog Form Styling */
+.wst-dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wst-dialog-fields .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.wst-dialog-fields label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--wst-text-secondary);
+}
+
+.wst-dialog-fields input {
+  width: 100%;
+}
+
+.wst-dialog-fields small {
+  color: var(--wst-text-muted);
+  font-size: 0.78rem;
+}
+
+.wst-check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.wst-check-row label {
+  margin: 0;
+  font-weight: 500;
+  color: var(--wst-text);
+  cursor: pointer;
+}
+
+/* Crisp custom scrollbars for widescreen tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

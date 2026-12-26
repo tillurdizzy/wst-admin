@@ -1,25 +1,99 @@
 .maps-page {
+  width: 100%;
+}
+
+.map-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: var(--wst-bg);
+  border: 1px solid var(--wst-border);
+  border-radius: 10px;
+}
+
+.map-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--wst-text-secondary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.map-tab:hover {
+  color: var(--wst-text);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.map-tab.active {
+  background: var(--wst-teal);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+}
+
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.zoom-readout {
+  min-width: 3.4rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--wst-text);
+  padding: 0.35rem 0.5rem;
+  background: var(--wst-surface-subtle);
+  border: 1px solid var(--wst-border);
+  border-radius: 6px;
+}
+
+.viewer-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.viewer-bar {
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  max-width: 52rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.15rem;
+  background: var(--wst-surface-subtle);
+  border-bottom: 1px solid var(--wst-border);
 }
 
-.card {
-  background: var(--p-surface-0);
-  border: 1px solid var(--p-surface-200);
-  border-radius: 14px;
-  padding: 1rem 1.15rem 1.25rem;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
-}
-
-h2 {
-  margin: 0 0 1rem;
-  font-size: 1.5rem;
-}
-
-.btn-row {
+.viewer-title {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.viewer-title i {
+  color: var(--wst-teal);
+}
+
+.viewer-desc {
+  color: var(--wst-text-muted);
+  font-size: 0.84rem;
+}
+
+.viewer-tip {
+  font-size: 0.8rem;
+  color: var(--wst-text-muted);
+}
+
+.viewer-stage {
+  width: 100%;
+  background: #e2e8f0;
 }

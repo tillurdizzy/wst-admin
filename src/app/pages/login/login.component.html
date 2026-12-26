@@ -1,17 +1,69 @@
 <div class="login-page">
-  <div class="login-banner">Westbury Square Townhomes Manager’s Dashboard</div>
+  <section class="brand-pane">
+    <div class="brand-inner">
+      <div class="brand-badge">
+        <i class="pi pi-building"></i>
+        <span>Property Operations</span>
+      </div>
+      <h1>Westbury Square Townhomes</h1>
+      <p class="lead">
+        Manager &amp; Board dashboard for maintaining ownership records, unit occupancy,
+        parking assignments, and property infrastructure maps.
+      </p>
 
-  <div class="login-container">
-    <p-card>
-      <ng-template #title>Manager Login</ng-template>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <i class="pi pi-users"></i>
+          <div>
+            <strong>Owner Directory</strong>
+            <span>Legal records, website logins, and unit transfers</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-home"></i>
+          <div>
+            <strong>Units &amp; Occupancy</strong>
+            <span>Residents, tenants, vehicles, and verification status</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-car"></i>
+          <div>
+            <strong>Parking Control</strong>
+            <span>Carport spaces, overflow registrations, and swaps</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-map"></i>
+          <div>
+            <strong>Property Maps</strong>
+            <span>Zoomable unit, hot-water, and security camera layouts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-pane">
+    <div class="login-card">
+      <div class="card-header">
+        <h2>Manager Sign In</h2>
+        <p>Sign in with your administrator email and password.</p>
+      </div>
+
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <p-fluid>
           <div class="form-container">
             <div class="field">
-              <p-floatlabel variant="on">
-                <input pInputText id="email" formControlName="email" type="email" autocomplete="username" />
-                <label for="email">Email</label>
-              </p-floatlabel>
+              <label for="email" class="field-label">Email address</label>
+              <input
+                pInputText
+                id="email"
+                formControlName="email"
+                type="email"
+                placeholder="name@example.com"
+                autocomplete="username"
+              />
               <small *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched" class="p-error">
                 Email is required
               </small>
@@ -21,39 +73,42 @@
             </div>
 
             <div class="field">
-              <p-floatlabel variant="on">
-                <p-password id="password" formControlName="password" [toggleMask]="true" [feedback]="false" autocomplete="current-password" />
-                <label for="password">Password</label>
-              </p-floatlabel>
+              <label for="password" class="field-label">Password</label>
+              <p-password
+                id="password"
+                formControlName="password"
+                [toggleMask]="true"
+                [feedback]="false"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+              />
               <small *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched" class="p-error">
                 Password is required
               </small>
             </div>
 
-            <div class="field">
+            <div class="actions">
               <p-button
                 type="submit"
-                label="Login"
+                label="Sign In"
                 icon="pi pi-sign-in"
                 [disabled]="loading || loginForm.invalid"
                 [loading]="loading"
-              ></p-button>
-            </div>
-
-            <div class="field">
+              />
               <p-button
                 type="button"
-                label="Reset Password"
+                label="Send Password Reset"
                 icon="pi pi-envelope"
                 severity="secondary"
                 [outlined]="true"
                 (onClick)="resetPassword()"
-              ></p-button>
+              />
             </div>
           </div>
         </p-fluid>
       </form>
-    </p-card>
-  </div>
-  <p-toast></p-toast>
+    </div>
+  </section>
+
+  <p-toast />
 </div>

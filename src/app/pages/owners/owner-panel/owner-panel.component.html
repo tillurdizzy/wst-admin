@@ -1,84 +1,129 @@
 <section class="panel" [class.new-mode]="mode === 'new'">
-  <div class="col col-owner">
-    <div class="col-title">Owner</div>
-    <div class="name-row">
-      <input pInputText [(ngModel)]="firstname" placeholder="first name" />
-      <input pInputText [(ngModel)]="lastname" placeholder="last name" />
+  <div class="subcard col-owner">
+    <div class="wst-col-title">
+      <i class="pi pi-user col-icon"></i>
+      <span>Owner Details</span>
     </div>
-    <input pInputText [(ngModel)]="street" placeholder="street" />
-    <input pInputText [(ngModel)]="csz" placeholder="city, state, zip" />
-    <input pInputText [(ngModel)]="cell" placeholder="phone" />
+    <div class="name-row">
+      <div class="field-group">
+        <label class="wst-field-label">First Name *</label>
+        <input pInputText [(ngModel)]="firstname" placeholder="First name or business" />
+      </div>
+      <div class="field-group">
+        <label class="wst-field-label">Last Name</label>
+        <input pInputText [(ngModel)]="lastname" placeholder="Last name" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="wst-field-label">Street Address</label>
+      <input pInputText [(ngModel)]="street" placeholder="Street address" />
+    </div>
+    <div class="field-group">
+      <label class="wst-field-label">City, State, Zip</label>
+      <input pInputText [(ngModel)]="csz" placeholder="City, State, Zip" />
+    </div>
+    <div class="field-group">
+      <label class="wst-field-label">Phone</label>
+      <input pInputText [(ngModel)]="cell" placeholder="Cell phone" />
+    </div>
     <div class="owner-actions" *ngIf="mode === 'edit'">
       <p-button
         label="Save"
+        icon="pi pi-check"
         [disabled]="!canSaveOwner"
         [loading]="savingOwner"
         (onClick)="saveOwner()"
       />
-      <p-checkbox
-        [binary]="true"
-        [(ngModel)]="isAdmin"
-        (ngModelChange)="saveAdmin()"
-        inputId="is-admin"
-      />
-      <label for="is-admin">Admin</label>
-      <p-checkbox
-        [binary]="true"
-        [(ngModel)]="dataConfirmed"
-        (ngModelChange)="saveConfirmed()"
-        inputId="data-confirmed"
-      />
-      <label for="data-confirmed">Confirm data</label>
+      <label class="toggle-chip" for="is-admin">
+        <p-checkbox
+          [binary]="true"
+          [(ngModel)]="isAdmin"
+          (ngModelChange)="saveAdmin()"
+          inputId="is-admin"
+        />
+        <span>Admin</span>
+      </label>
+      <label class="toggle-chip" for="data-confirmed">
+        <p-checkbox
+          [binary]="true"
+          [(ngModel)]="dataConfirmed"
+          (ngModelChange)="saveConfirmed()"
+          inputId="data-confirmed"
+        />
+        <span>Confirm data</span>
+      </label>
     </div>
   </div>
 
-  <div class="col col-units">
-    <div class="col-title">Units</div>
-    <div class="unit-row" *ngFor="let u of unitList">
-      <span>Unit {{ u.unit }}</span>
-      <p-checkbox
-        [binary]="true"
-        [(ngModel)]="u.owner_occupied"
-        (ngModelChange)="toggleOccupied(u.unit, $event)"
-        [inputId]="'occ-' + u.unit"
-      />
-      <label [for]="'occ-' + u.unit">Owner occupied</label>
+  <div class="subcard col-units">
+    <div class="wst-col-title">
+      <i class="pi pi-home col-icon"></i>
+      <span>Units</span>
     </div>
-    <label class="assign-label">Assign unit</label>
-    <input
-      pInputText
-      [(ngModel)]="assignUnit"
-      (ngModelChange)="onAssignUnitChange()"
-      placeholder="Unit #"
-    />
-    <p-button
-      *ngIf="mode === 'edit'"
-      label="Assign"
-      [disabled]="!ownerId"
-      [loading]="assigning"
-      (onClick)="assignUnitToOwner()"
-    />
+    <div class="unit-list" *ngIf="unitList.length">
+      <div class="unit-row" *ngFor="let u of unitList">
+        <span class="unit-tag tabular">Unit {{ u.unit }}</span>
+        <label class="occ-toggle" [for]="'occ-' + u.unit">
+          <p-checkbox
+            [binary]="true"
+            [(ngModel)]="u.owner_occupied"
+            (ngModelChange)="toggleOccupied(u.unit, $event)"
+            [inputId]="'occ-' + u.unit"
+          />
+          <span>Owner occupied</span>
+        </label>
+      </div>
+    </div>
+    <div class="hint" *ngIf="!unitList.length && mode === 'edit'">No units currently linked.</div>
+
+    <div class="field-group assign-group">
+      <label class="wst-field-label">Assign Unit</label>
+      <div class="assign-row">
+        <input
+          pInputText
+          [(ngModel)]="assignUnit"
+          (ngModelChange)="onAssignUnitChange()"
+          placeholder="Unit #"
+        />
+        <p-button
+          *ngIf="mode === 'edit'"
+          label="Assign"
+          [disabled]="!ownerId"
+          [loading]="assigning"
+          (onClick)="assignUnitToOwner()"
+        />
+      </div>
+    </div>
     <div class="unit-owner" *ngIf="currentUnitOwner">{{ currentUnitOwner }}</div>
-    <div class="hint" *ngIf="mode === 'new'">Unit is required. It is saved with Create.</div>
+    <div class="hint" *ngIf="mode === 'new'">Unit is required. It is saved when you click Create.</div>
   </div>
 
-  <div class="col col-auth">
-    <div class="col-title">Email &amp; Login</div>
-    <input
-      pInputText
-      [(ngModel)]="email"
-      placeholder="email"
-      [disabled]="mode === 'edit' && !!uuid"
-    />
+  <div class="subcard col-auth">
+    <div class="wst-col-title">
+      <i class="pi pi-key col-icon"></i>
+      <span>Email &amp; Login</span>
+    </div>
+    <div class="field-group">
+      <label class="wst-field-label">Email Address</label>
+      <input
+        pInputText
+        [(ngModel)]="email"
+        placeholder="owner@example.com"
+        [disabled]="mode === 'edit' && !!uuid"
+      />
+    </div>
 
     <ng-container *ngIf="mode === 'edit'">
       <div class="auth-status">
-        <i class="pi status-icon" [ngClass]="uuid ? 'pi-key auth-yes' : 'pi-ban auth-no'"></i>
-        <span>{{ uuid ? 'Website login linked' : 'No website login yet' }}</span>
+        <span class="wst-badge" [ngClass]="uuid ? 'green' : 'red'">
+          <i class="pi" [ngClass]="uuid ? 'pi-key' : 'pi-ban'"></i>
+          {{ uuid ? 'Website login linked' : 'No website login yet' }}
+        </span>
       </div>
       <p-button
         *ngIf="!uuid"
-        label="Save email"
+        label="Save Email & Create Login"
+        icon="pi pi-user-plus"
         [disabled]="!ownerId"
         [loading]="savingAuth"
         (onClick)="saveEmailAndAuth()"
@@ -87,40 +132,57 @@
       <div class="uuid-line" *ngIf="uuid">UUID: {{ uuid }}</div>
     </ng-container>
 
-    <p-button
-      *ngIf="mode === 'new'"
-      label="Create"
-      [disabled]="!canCreate"
-      [loading]="savingOwner"
-      (onClick)="saveNewOwner()"
-    />
+    <div class="create-wrap" *ngIf="mode === 'new'">
+      <p-button
+        label="Create Owner"
+        icon="pi pi-check"
+        [disabled]="!canCreate"
+        [loading]="savingOwner"
+        (onClick)="saveNewOwner()"
+      />
+    </div>
   </div>
 
-  <div class="col col-updates">
-    <div class="col-title">Updates</div>
-    <ng-container *ngIf="mode === 'edit' && owner">
-      <div class="update-line">
-        <span class="update-label">Last updated:</span>
-        <span>{{ owner.updated_at ? (owner.updated_at | date: 'MMM d, y h:mm a') : '—' }}</span>
+  <div class="subcard col-updates">
+    <div class="wst-col-title">
+      <i class="pi pi-history col-icon"></i>
+      <span>Record Activity</span>
+    </div>
+    <ng-container *ngIf="mode === 'edit' && owner; else newRecordHint">
+      <div class="meta-list">
+        <div class="meta-row">
+          <span class="meta-label">Last updated</span>
+          <span class="meta-value tabular">{{ owner.updated_at ? (owner.updated_at | date: 'MMM d, y h:mm a') : '—' }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Updated by</span>
+          <span class="meta-value">{{ owner.updated_by || '—' }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Data integrity</span>
+          <span class="wst-badge" [ngClass]="owner.data_confirmed ? 'green' : 'slate'">
+            {{ owner.data_confirmed ? 'Confirmed' : 'Unconfirmed' }}
+          </span>
+        </div>
       </div>
-      <div class="update-line">
-        <span class="update-label">By:</span>
-        <span>{{ owner.updated_by || '—' }}</span>
+
+      <div class="danger-zone">
+        <p-button
+          label="Delete Owner"
+          icon="pi pi-trash"
+          severity="danger"
+          [outlined]="true"
+          [disabled]="!canDelete"
+          (onClick)="deleteOwner()"
+        />
+        <div class="hint" *ngIf="!canDelete">Delete is enabled once this owner has no linked units.</div>
       </div>
-      <div class="update-line">
-        <span class="update-label">Data integrity:</span>
-        <span>{{ owner.data_confirmed ? 'Confirmed' : 'Unconfirmed' }}</span>
-      </div>
-      <p-button
-        label="Delete"
-        severity="danger"
-        [disabled]="!canDelete"
-        (onClick)="deleteOwner()"
-      />
-      <div class="hint" *ngIf="!canDelete">Delete is only available when this owner has no units.</div>
     </ng-container>
+    <ng-template #newRecordHint>
+      <div class="hint">Fill in first name and unit number, then click Create Owner.</div>
+    </ng-template>
   </div>
 </section>
 
-<p class="panel-msg ok" *ngIf="message">{{ message }}</p>
-<p class="panel-msg err" *ngIf="error">{{ error }}</p>
+<p class="wst-msg-ok" *ngIf="message">{{ message }}</p>
+<p class="wst-msg-err" *ngIf="error">{{ error }}</p>

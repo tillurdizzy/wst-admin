@@ -1,32 +1,83 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
+
+interface MapItem {
+  id: 'units' | 'hotwater' | 'cameras';
+  label: string;
+  icon: string;
+  src: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-maps',
   standalone: true,
-  imports: [CommonModule, ButtonModule, DialogModule, NgxExtendedPdfViewerModule],
+  imports: [CommonModule, ButtonModule, NgxExtendedPdfViewerModule],
   templateUrl: './maps.component.html',
   styleUrl: './maps.component.scss',
 })
 export class MapsComponent {
-  pdfVisible = false;
-  pdfTitle = '';
-  pdfSrc = '';
+  maps: MapItem[] = [
+    {
+      id: 'units',
+      label: 'Units Map',
+      icon: 'pi-home',
+      src: '/maps-units.pdf',
+      description: 'Building layout and unit numbers across the property',
+    },
+    {
+      id: 'hotwater',
+      label: 'Hot Water',
+      icon: 'pi-bolt',
+      src: '/maps-hot-water.pdf',
+      description: 'Boiler, hot-water lines, and shutoff locations',
+    },
+    {
+      id: 'cameras',
+      label: 'Security Cameras',
+      icon: 'pi-video',
+      src: '/maps-security-cameras.pdf',
+      description: 'Exterior camera positions and coverage zones',
+    },
+  ];
 
-  openPdf(kind: 'units' | 'hotwater' | 'cameras') {
-    if (kind === 'units') {
-      this.pdfTitle = 'Units';
-      this.pdfSrc = '/maps-units.pdf';
-    } else if (kind === 'hotwater') {
-      this.pdfTitle = 'Hot Water';
-      this.pdfSrc = '/maps-hot-water.pdf';
-    } else {
-      this.pdfTitle = 'Security Cameras';
-      this.pdfSrc = '/maps-security-cameras.pdf';
+  activeMap: MapItem = this.maps[0];
+  zoom: string | number = 'page-fit';
+  currentZoomPercent = 100;
+
+  selectMap(map: MapItem) {
+    if (this.activeMap.id === map.id) return;
+    this.activeMap = map;
+    this.zoom = 'page-fit';
+  }
+
+  onZoomChange(factor: number) {
+    if (Number.isFinite(factor) && factor > 0) {
+      this.currentZoomPercent = Math.round(factor * 100);
     }
-    this.pdfVisible = true;
+  }
+
+  zoomIn() {
+    const next = Math.min(500, Math.round(this.currentZoomPercent / 25) * 25 + 25);
+    this.zoom = `${next}%`;
+  }
+
+  zoomOut() {
+    const next = Math.max(25, Math.round(this.currentZoomPercent / 25) * 25 - 25);
+    this.zoom = `${next}%`;
+  }
+
+  fitPage() {
+    this.zoom = 'page-fit';
+  }
+
+  fitWidth() {
+    this.zoom = 'page-width';
+  }
+
+  openInNewTab() {
+    window.open(this.activeMap.src, '_blank', 'noopener');
   }
 }
