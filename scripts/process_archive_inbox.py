@@ -258,10 +258,11 @@ def get_supabase_auth() -> tuple[str, dict[str, str], str]:
     if service_role:
         headers = {
             "apikey": service_role,
-            "Authorization": f"Bearer {service_role}",
             "Content-Type": "application/json",
             "Prefer": "resolution=merge-duplicates,return=minimal",
         }
+        if service_role.startswith("eyJ"):
+            headers["Authorization"] = f"Bearer {service_role}"
         return supabase_url, headers, os.environ.get("SUPABASE_EMAIL", "inbox-script").strip() or "inbox-script"
 
     anon_key = (
@@ -336,22 +337,41 @@ def collect_inbox_files(inbox_dir: Path) -> list[Path]:
     return files
 
 
+def get_default_desktop() -> Path:
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders",
+            ) as key:
+                raw, _ = winreg.QueryValueEx(key, "Desktop")
+                expanded = os.path.expandvars(str(raw))
+                if expanded:
+                    return Path(expanded)
+        except Exception:
+            pass
+    onedrive_desktop = Path.home() / "OneDrive" / "Desktop"
+    return onedrive_desktop if onedrive_desktop.exists() else (Path.home() / "Desktop")
+
+
 def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
+    script_dir = Path(__file__).resolve().parent
+    repo_root = script_dir.parent
+    load_env_file(script_dir / "archive-inbox.env")
     load_env_file(repo_root / "scripts" / "archive-inbox.env")
     load_env_file(repo_root / ".env.local")
 
-    onedrive_desktop = Path.home() / "OneDrive" / "Desktop"
-    desktop_dir = onedrive_desktop if onedrive_desktop.exists() else (Path.home() / "Desktop")
-    default_inbox = os.environ.get("INBOX_DIR") or str(desktop_dir / "WST Archive Inbox")
+    default_inbox = os.environ.get("INBOX_DIR", "").strip() or str(get_default_desktop() / "WST Archive Inbox")
 
     parser = argparse.ArgumentParser(description="Process files from Desktop WST Archive Inbox.")
     parser.add_argument("--folder", default=default_inbox, help="Path to inbox folder")
     parser.add_argument("--dry-run", action="store_true", help="Classify files without uploading or moving them")
     parser.add_argument(
         "--model",
-        default=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
-        help="Gemini model to use (default: gemini-2.5-flash)",
+        default=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        help="Gemini model to use (default: gemini-3.5-flash-lite)",
     )
     args = parser.parse_args()
 
