@@ -34,10 +34,10 @@ export async function GET(request: Request): Promise<Response> {
       return jsonResponse({ error: 'A valid object key is required.' }, 400);
     }
 
-    const accountId = process.env['R2_ACCOUNT_ID'];
-    const accessKeyId = process.env['R2_ACCESS_KEY_ID'];
-    const secretAccessKey = process.env['R2_SECRET_ACCESS_KEY'];
-    const bucketName = process.env['R2_BUCKET_NAME'] || 'wst-archive';
+    const accountId = (process.env['R2_ACCOUNT_ID'] ?? '').trim();
+    const accessKeyId = (process.env['R2_ACCESS_KEY_ID'] ?? '').trim();
+    const secretAccessKey = (process.env['R2_SECRET_ACCESS_KEY'] ?? '').trim();
+    const bucketName = (process.env['R2_BUCKET_NAME'] ?? 'wst-archive').trim();
 
     const missing = [
       !accountId && 'R2_ACCOUNT_ID',
@@ -53,12 +53,24 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
+    if (!/^[a-f0-9]{32}$/i.test(accountId)) {
+      console.error('Invalid R2_ACCOUNT_ID format');
+      return jsonResponse(
+        {
+          error:
+            'R2_ACCOUNT_ID in Vercel must be your 32-character Cloudflare Account ID (not a cfat_ API token).',
+        },
+        500
+      );
+    }
+
     const s3 = new S3Client({
       region: 'auto',
       endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+      forcePathStyle: true,
       credentials: {
-        accessKeyId: accessKeyId!,
-        secretAccessKey: secretAccessKey!,
+        accessKeyId,
+        secretAccessKey,
       },
     });
 
