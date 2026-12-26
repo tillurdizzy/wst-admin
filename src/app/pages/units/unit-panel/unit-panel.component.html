@@ -27,7 +27,6 @@
       <i class="pi pi-user col-icon"></i>
       <span>Owner</span>
       <span class="title-indicators">
-        <span class="status-dot" [class.green]="ownerConfirmed" [class.red]="!ownerConfirmed" [title]="ownerConfirmed ? 'Confirmed' : 'Unconfirmed'"></span>
         <i class="pi auth-key" [ngClass]="ownerHasAuth ? 'pi-key auth-yes' : 'pi-ban auth-no'" [title]="ownerHasAuth ? 'Website login linked' : 'No website login'"></i>
       </span>
     </div>
@@ -55,14 +54,6 @@
     <div class="wst-col-title">
       <i class="pi pi-users col-icon"></i>
       <span>{{ residentLabel }}</span>
-      <span class="title-indicators">
-        <span
-          class="status-dot"
-          [class.green]="residentsStatus === 'green'"
-          [class.red]="residentsStatus === 'red'"
-          [class.yellow]="residentsStatus === 'yellow'"
-        ></span>
-      </span>
     </div>
     <div class="items-stack">
       <div class="item-card" *ngIf="unitRow?.owner_occupied && unitRow?.owner">
@@ -95,14 +86,6 @@
     <div class="wst-col-title">
       <i class="pi pi-car col-icon"></i>
       <span>Vehicles</span>
-      <span class="title-indicators">
-        <span
-          class="status-dot"
-          [class.green]="vehiclesStatus === 'green'"
-          [class.red]="vehiclesStatus === 'red'"
-          [class.yellow]="vehiclesStatus === 'yellow'"
-        ></span>
-      </span>
     </div>
     <div class="items-stack">
       <div class="item-card" *ngFor="let v of vehicles">
@@ -160,10 +143,6 @@
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.ownerOccupied" inputId="ao-occ" />
       <label for="ao-occ">Owner Occupied</label>
     </div>
-    <div class="wst-check-row">
-      <p-checkbox [binary]="true" [(ngModel)]="ownerForm.dataConfirmed" inputId="ao-conf" />
-      <label for="ao-conf">Data confirmed</label>
-    </div>
     <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
@@ -208,10 +187,6 @@
       <p-checkbox [binary]="true" [(ngModel)]="ownerForm.ownerOccupied" inputId="eo-occ" />
       <label for="eo-occ">Owner Occupied</label>
     </div>
-    <div class="wst-check-row">
-      <p-checkbox [binary]="true" [(ngModel)]="ownerForm.dataConfirmed" inputId="eo-conf" />
-      <label for="eo-conf">Data confirmed</label>
-    </div>
     <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
   <ng-template pTemplate="footer">
@@ -242,10 +217,6 @@
     <div class="field-group">
       <label>Email</label>
       <input pInputText [(ngModel)]="residentForm.email" />
-    </div>
-    <div class="wst-check-row">
-      <p-checkbox [binary]="true" [(ngModel)]="residentForm.dataConfirmed" inputId="ar-conf" />
-      <label for="ar-conf">Data confirmed</label>
     </div>
     <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>
@@ -285,10 +256,6 @@
     <div class="field-group">
       <label>License</label>
       <input pInputText [(ngModel)]="vehicleForm.tag" />
-    </div>
-    <div class="wst-check-row">
-      <p-checkbox [binary]="true" [(ngModel)]="vehicleForm.dataConfirmed" inputId="av-conf" />
-      <label for="av-conf">Data confirmed</label>
     </div>
     <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>

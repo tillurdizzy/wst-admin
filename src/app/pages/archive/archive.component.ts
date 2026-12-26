@@ -91,7 +91,14 @@ export class ArchiveComponent implements OnInit {
   totalPages = 1;
 
   categoryOptions: SelectOption[] = [];
-  yearOptions: SelectOption[] = [{ label: 'All Years', value: '' }];
+  yearOptions: SelectOption[] = [
+    { label: 'All Years', value: '' },
+    { label: 'Pre-2015', value: 'pre-2015' },
+    ...Array.from({ length: 16 }, (_, i) => {
+      const y = String(2015 + i);
+      return { label: y, value: y };
+    }),
+  ];
 
   previewVisible = false;
   previewLoading = false;
@@ -271,10 +278,6 @@ export class ArchiveComponent implements OnInit {
       this.totalPages = metaOnly ? 1 : (data.totalPages ?? 1);
 
       this.buildCategoryOptions(data.categories ?? DEFAULT_CATEGORIES, data.categoryCounts ?? {});
-      this.yearOptions = [
-        { label: 'All Years', value: '' },
-        ...(data.years ?? []).map((y) => ({ label: y, value: y })),
-      ];
     } catch (err) {
       this.loadError = (err as Error).message || 'Unable to reach archive search API.';
       this.items = [];

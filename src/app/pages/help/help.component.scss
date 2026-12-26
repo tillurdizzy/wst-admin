@@ -101,24 +101,3 @@ code {
   font-size: 0.85rem;
   line-height: 1.45;
 }
-
-.dot {
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  vertical-align: middle;
-  margin: 0 0.15rem;
-}
-
-.dot.green {
-  background: #22c55e;
-}
-
-.dot.yellow {
-  background: #eab308;
-}
-
-.dot.red {
-  background: #ef4444;
-}

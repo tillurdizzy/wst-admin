@@ -41,7 +41,6 @@ export class OwnersComponent implements OnInit {
    presets = [
     { label: 'All owners', value: 'all' },
     { label: 'Admins', value: 'admins' },
-    { label: 'Unconfirmed', value: 'unconfirmed' },
     { label: 'No email', value: 'noemail' },
     { label: 'No Auth uuid', value: 'noauth' },
     { label: 'No unit linked', value: 'nounit' },
@@ -86,7 +85,7 @@ export class OwnersComponent implements OnInit {
 
     const { data: owners, error } = await this.supabase.client
       .from('owners')
-      .select('owner_id, firstname, lastname, email, cell, street, csz, is_admin, data_confirmed, updated_at, updated_by, uuid')
+      .select('owner_id, firstname, lastname, email, cell, street, csz, is_admin, updated_at, updated_by, uuid')
       .order('lastname', { ascending: true });
 
     if (error) {
@@ -141,7 +140,6 @@ export class OwnersComponent implements OnInit {
     const q = this.search.trim().toLowerCase();
     this.filtered = this.owners.filter((o) => {
       if (this.preset === 'admins' && !o.is_admin) return false;
-      if (this.preset === 'unconfirmed' && o.data_confirmed) return false;
       if (this.preset === 'noemail' && o.email) return false;
       if (this.preset === 'noauth' && o.uuid) return false;
       if (this.preset === 'nounit' && o.unitList.length > 0) return false;

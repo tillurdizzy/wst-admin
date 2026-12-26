@@ -90,7 +90,7 @@ export class UnitsComponent implements OnInit {
 
     const { data: owners } = await this.supabase.client
       .from('owners')
-      .select('owner_id, firstname, lastname, cell, email, street, csz, data_confirmed, uuid');
+      .select('owner_id, firstname, lastname, cell, email, street, csz, uuid');
 
     const ownerById = new Map<number, UnitOwnerInfo>();
     for (const o of owners ?? []) {

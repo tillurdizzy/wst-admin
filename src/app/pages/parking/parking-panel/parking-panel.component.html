@@ -58,9 +58,6 @@
     <div class="wst-col-title">
       <i class="pi pi-car col-icon"></i>
       <span>Vehicle Description</span>
-      <span class="wst-badge confirmed-pill" [ngClass]="spaceRow?.data_confirmed ? 'green' : 'slate'">
-        {{ spaceRow?.data_confirmed ? 'Confirmed' : 'Unconfirmed' }}
-      </span>
     </div>
     <div class="info-card">
       <ng-container *ngIf="spaceRow?.make || spaceRow?.tag; else noVehicle">
@@ -112,10 +109,6 @@
     <div class="field-group">
       <label>License</label>
       <input pInputText [(ngModel)]="vehicleForm.tag" />
-    </div>
-    <div class="wst-check-row">
-      <p-checkbox [binary]="true" [(ngModel)]="vehicleForm.dataConfirmed" inputId="pk-conf" />
-      <label for="pk-conf">Data confirmed</label>
     </div>
     <p class="wst-msg-err" *ngIf="error">{{ error }}</p>
   </div>

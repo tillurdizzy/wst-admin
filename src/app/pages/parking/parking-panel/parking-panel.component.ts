@@ -4,14 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { CheckboxModule } from 'primeng/checkbox';
 import { SupabaseService } from '../../../services/supabase.service';
 import { ParkingRow } from '../parking-row';
 
 @Component({
   selector: 'app-parking-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, DialogModule, InputTextModule, CheckboxModule],
+  imports: [CommonModule, FormsModule, ButtonModule, DialogModule, InputTextModule],
   templateUrl: './parking-panel.component.html',
   styleUrl: './parking-panel.component.scss',
 })
@@ -28,7 +27,7 @@ export class ParkingPanelComponent {
   error = '';
 
   ownerName = '';
-  vehicleForm = { make: '', model: '', color: '', tag: '', dataConfirmed: false };
+  vehicleForm = { make: '', model: '', color: '', tag: '' };
   assignUnit = '';
   swapSpace = '';
   swapHint = '';
@@ -57,7 +56,6 @@ export class ParkingPanelComponent {
       model: this.spaceRow?.model ?? '',
       color: this.spaceRow?.color ?? '',
       tag: this.spaceRow?.tag ?? '',
-      dataConfirmed: !!this.spaceRow?.data_confirmed,
     };
     this.error = '';
     this.vehicleDialog = true;
@@ -125,7 +123,6 @@ export class ParkingPanelComponent {
         model: this.blankToNull(this.vehicleForm.model),
         color: this.blankToNull(this.vehicleForm.color),
         tag: this.blankToNull(this.vehicleForm.tag),
-        data_confirmed: this.vehicleForm.dataConfirmed,
         updated_by: this.supabase.user()?.email ?? null,
       })
       .eq('space', this.spaceRow.space);
@@ -150,7 +147,6 @@ export class ParkingPanelComponent {
         color: null,
         tag: null,
         name: null,
-        data_confirmed: false,
         updated_by: this.supabase.user()?.email ?? null,
       })
       .eq('space', this.spaceRow.space);

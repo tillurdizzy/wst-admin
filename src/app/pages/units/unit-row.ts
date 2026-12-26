@@ -1,5 +1,3 @@
-export type DotStatus = 'green' | 'red' | 'yellow';
-
 export interface UnitOwnerInfo {
   owner_id: number;
   firstname: string | null;
@@ -8,7 +6,6 @@ export interface UnitOwnerInfo {
   csz: string | null;
   cell: string | null;
   email: string | null;
-  data_confirmed: boolean;
   uuid: string | null;
 }
 
@@ -18,7 +15,6 @@ export interface UnitResident {
   lastname: string | null;
   cell: string | null;
   email: string | null;
-  data_confirmed: boolean;
 }
 
 export interface UnitVehicle {
@@ -27,7 +23,6 @@ export interface UnitVehicle {
   model: string | null;
   color: string | null;
   tag: string | null;
-  data_confirmed: boolean;
 }
 
 export interface UnitRow {

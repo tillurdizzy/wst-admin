@@ -9,7 +9,6 @@ export interface OwnerRow {
   street: string | null;
   csz: string | null;
   is_admin: boolean;
-  data_confirmed: boolean;
   updated_at: string | null;
   updated_by: string | null;
   uuid: string | null;

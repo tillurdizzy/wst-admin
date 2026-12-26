@@ -83,9 +83,6 @@
         <i class="pi" [ngClass]="panelMode === 'new' ? 'pi-user-plus' : 'pi-id-card'"></i>
         <span>{{ panelMode === 'new' ? 'New Owner' : ((selected?.firstname || '') + ' ' + (selected?.lastname || '')).trim() || 'Selected Owner' }}</span>
         <span class="wst-badge teal" *ngIf="panelMode === 'edit' && selected?.is_admin">Admin</span>
-        <span class="wst-badge" *ngIf="panelMode === 'edit' && selected" [ngClass]="selected.data_confirmed ? 'green' : 'slate'">
-          {{ selected.data_confirmed ? 'Confirmed' : 'Unconfirmed' }}
-        </span>
       </h3>
     </div>
     <app-owner-panel

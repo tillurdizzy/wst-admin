@@ -43,15 +43,6 @@
         />
         <span>Admin</span>
       </label>
-      <label class="toggle-chip" for="data-confirmed">
-        <p-checkbox
-          [binary]="true"
-          [(ngModel)]="dataConfirmed"
-          (ngModelChange)="saveConfirmed()"
-          inputId="data-confirmed"
-        />
-        <span>Confirm data</span>
-      </label>
     </div>
   </div>
 
@@ -157,12 +148,6 @@
         <div class="meta-row">
           <span class="meta-label">Updated by</span>
           <span class="meta-value">{{ owner.updated_by || '—' }}</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Data integrity</span>
-          <span class="wst-badge" [ngClass]="owner.data_confirmed ? 'green' : 'slate'">
-            {{ owner.data_confirmed ? 'Confirmed' : 'Unconfirmed' }}
-          </span>
         </div>
       </div>
 

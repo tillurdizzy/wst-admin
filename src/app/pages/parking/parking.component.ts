@@ -86,7 +86,7 @@ export class ParkingComponent implements OnInit {
     this.loadError = '';
     const { data, error } = await this.supabase.client
       .from('parking')
-      .select('space, unit, name, tag, make, model, color, data_confirmed')
+      .select('space, unit, name, tag, make, model, color')
       .order('space', { ascending: true });
     this.loading = false;
     if (error) {

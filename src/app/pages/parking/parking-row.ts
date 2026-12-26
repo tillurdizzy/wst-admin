@@ -6,5 +6,4 @@ export interface ParkingRow {
   make: string | null;
   model: string | null;
   color: string | null;
-  data_confirmed: boolean;
 }

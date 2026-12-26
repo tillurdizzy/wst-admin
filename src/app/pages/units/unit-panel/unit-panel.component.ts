@@ -8,7 +8,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { createClient } from '@supabase/supabase-js';
 import { environment } from '../../../../environments/environment';
 import { SupabaseService } from '../../../services/supabase.service';
-import { DotStatus, UnitResident, UnitRow, UnitVehicle } from '../unit-row';
+import { UnitResident, UnitRow, UnitVehicle } from '../unit-row';
 
 const TEMP_PASSWORD = '123456';
 
@@ -25,8 +25,6 @@ export class UnitPanelComponent implements OnChanges {
 
   residents: UnitResident[] = [];
   vehicles: UnitVehicle[] = [];
-  residentsStatus: DotStatus = 'red';
-  vehiclesStatus: DotStatus = 'red';
   message = '';
   error = '';
   sqft: string | number | null = null;
@@ -48,7 +46,6 @@ export class UnitPanelComponent implements OnChanges {
     street: '',
     csz: '',
     ownerOccupied: true,
-    dataConfirmed: true,
   };
 
   residentForm = {
@@ -56,7 +53,6 @@ export class UnitPanelComponent implements OnChanges {
     lastname: '',
     cell: '',
     email: '',
-    dataConfirmed: false,
   };
 
   vehicleForm = {
@@ -64,7 +60,6 @@ export class UnitPanelComponent implements OnChanges {
     model: '',
     color: '',
     tag: '',
-    dataConfirmed: false,
   };
 
   constructor(private supabase: SupabaseService) {}
@@ -73,10 +68,6 @@ export class UnitPanelComponent implements OnChanges {
     if (changes['unitRow'] && this.unitRow) {
       void this.loadDetails(this.unitRow.unit);
     }
-  }
-
-  get ownerConfirmed(): boolean {
-    return !!this.unitRow?.owner?.data_confirmed;
   }
 
   get ownerHasAuth(): boolean {
@@ -105,18 +96,15 @@ export class UnitPanelComponent implements OnChanges {
 
     const { data: resData } = await this.supabase.client
       .from('residents')
-      .select('id, firstname, lastname, cell, email, data_confirmed')
+      .select('id, firstname, lastname, cell, email')
       .eq('unit', unit);
     this.residents = (resData ?? []) as UnitResident[];
 
     const { data: vehData } = await this.supabase.client
       .from('parking')
-      .select('id, make, model, color, tag, data_confirmed')
+      .select('id, make, model, color, tag')
       .eq('unit', unit);
     this.vehicles = ((vehData ?? []) as UnitVehicle[]).filter((v) => !!(v.make || v.model || v.tag));
-
-    this.residentsStatus = this.residentsSectionStatus();
-    this.vehiclesStatus = this.statusFromFlags(this.vehicles.map((v) => !!v.data_confirmed));
   }
 
   openOwnerDialog() {
@@ -129,7 +117,6 @@ export class UnitPanelComponent implements OnChanges {
       street: owner?.street ?? '',
       csz: owner?.csz ?? '',
       ownerOccupied: !!this.unitRow?.owner_occupied,
-      dataConfirmed: true,
     };
     this.error = '';
     this.ownerDialog = true;
@@ -146,7 +133,6 @@ export class UnitPanelComponent implements OnChanges {
       street: owner.street ?? '',
       csz: owner.csz ?? '',
       ownerOccupied: !!this.unitRow?.owner_occupied,
-      dataConfirmed: !!owner.data_confirmed,
     };
     this.error = '';
     this.editOwnerDialog = true;
@@ -154,7 +140,7 @@ export class UnitPanelComponent implements OnChanges {
 
   openResidentDialog() {
     this.editingResidentId = null;
-    this.residentForm = { firstname: '', lastname: '', cell: '', email: '', dataConfirmed: false };
+    this.residentForm = { firstname: '', lastname: '', cell: '', email: '' };
     this.error = '';
     this.residentDialog = true;
   }
@@ -166,7 +152,6 @@ export class UnitPanelComponent implements OnChanges {
       lastname: row.lastname ?? '',
       cell: row.cell ?? '',
       email: row.email ?? '',
-      dataConfirmed: !!row.data_confirmed,
     };
     this.error = '';
     this.residentDialog = true;
@@ -174,7 +159,7 @@ export class UnitPanelComponent implements OnChanges {
 
   openVehicleDialog() {
     this.editingVehicleId = null;
-    this.vehicleForm = { make: '', model: '', color: '', tag: '', dataConfirmed: false };
+    this.vehicleForm = { make: '', model: '', color: '', tag: '' };
     this.error = '';
     this.vehicleDialog = true;
   }
@@ -186,7 +171,6 @@ export class UnitPanelComponent implements OnChanges {
       model: row.model ?? '',
       color: row.color ?? '',
       tag: row.tag ?? '',
-      dataConfirmed: !!row.data_confirmed,
     };
     this.error = '';
     this.vehicleDialog = true;
@@ -211,7 +195,6 @@ export class UnitPanelComponent implements OnChanges {
         cell: this.blankToNull(this.ownerForm.cell),
         street: this.blankToNull(this.ownerForm.street),
         csz: this.blankToNull(this.ownerForm.csz),
-        data_confirmed: this.ownerForm.dataConfirmed,
         updated_by: this.supabase.user()?.email ?? null,
       })
       .eq('owner_id', ownerId);
@@ -258,7 +241,6 @@ export class UnitPanelComponent implements OnChanges {
           street: this.blankToNull(this.ownerForm.street),
           csz: this.blankToNull(this.ownerForm.csz),
           uuid,
-          data_confirmed: this.ownerForm.dataConfirmed,
           updated_by: this.supabase.user()?.email ?? null,
         })
         .select('owner_id')
@@ -317,7 +299,6 @@ export class UnitPanelComponent implements OnChanges {
       cell: this.blankToNull(this.residentForm.cell),
       email: this.blankToNull(this.residentForm.email),
       unit,
-      data_confirmed: this.residentForm.dataConfirmed,
       updated_by: this.supabase.user()?.email ?? null,
     };
     const { error } = this.editingResidentId
@@ -368,7 +349,6 @@ export class UnitPanelComponent implements OnChanges {
       color: this.blankToNull(this.vehicleForm.color),
       tag,
       unit,
-      data_confirmed: this.vehicleForm.dataConfirmed,
       updated_by: this.supabase.user()?.email ?? null,
     };
     const { error } = this.editingVehicleId
@@ -394,7 +374,6 @@ export class UnitPanelComponent implements OnChanges {
         model: null,
         color: null,
         tag: null,
-        data_confirmed: false,
         updated_by: this.supabase.user()?.email ?? null,
       })
       .eq('id', this.editingVehicleId);
@@ -413,21 +392,5 @@ export class UnitPanelComponent implements OnChanges {
     const { data, error } = await tempClient.auth.signUp({ email, password: TEMP_PASSWORD });
     if (error || !data.user) throw new Error(error?.message || 'Failed to create login');
     return data.user.id;
-  }
-
-  private residentsSectionStatus(): DotStatus {
-    const flags: boolean[] = this.residents.map((r) => !!r.data_confirmed);
-    if (this.unitRow?.owner_occupied) {
-      flags.unshift(this.ownerConfirmed);
-    }
-    return this.statusFromFlags(flags);
-  }
-
-  private statusFromFlags(flags: boolean[]): DotStatus {
-    if (!flags.length) return 'red';
-    const confirmed = flags.filter((f) => f).length;
-    if (confirmed === flags.length) return 'green';
-    if (flags.length > 1 && confirmed > 0 && confirmed < flags.length) return 'yellow';
-    return 'red';
   }
 }

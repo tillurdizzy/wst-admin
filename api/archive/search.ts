@@ -158,7 +158,14 @@ export async function GET(request: Request): Promise<Response> {
 
     // Matches query + year (used to compute live category counts)
     const queryAndYearMatches = records.filter((record) => {
-      if (year && extractYear(record.doc_date) !== year) return false;
+      if (year) {
+        const docYear = extractYear(record.doc_date);
+        if (year === 'pre-2015') {
+          if (!docYear || Number.parseInt(docYear, 10) >= 2015) return false;
+        } else if (docYear !== year) {
+          return false;
+        }
+      }
       if (!terms.length) return true;
       const haystack = `${record.output} ${record.short_description} ${record.category} ${record.doc_date} ${record.text_sample}`.toLowerCase();
       return terms.every((term) => haystack.includes(term));

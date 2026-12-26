@@ -8,7 +8,7 @@
         <h2 class="wst-page-title">Manager's Guide</h2>
         <p class="hero-sub">
           This dashboard is for Board members and trusted managers. The resident portal is separate.
-          Use <strong>Owners</strong>, <strong>Units</strong>, <strong>Parking</strong>, and <strong>Maps</strong> to keep property records accurate.
+          Use <strong>Owners</strong>, <strong>Units</strong>, <strong>Parking</strong>, <strong>Maps</strong>, and <strong>Archive</strong> to manage property records and look up historical documents.
         </p>
       </div>
     </div>
@@ -23,20 +23,56 @@
       <ul>
         <li>The table at the top is your working list showing the key fields for that section.</li>
         <li><strong>Search</strong> and <strong>Presets</strong> filter and sort the table — they never modify the database on their own.</li>
-        <li>Click any row to open its detail panel below the table for editing.</li>
-        <li>Nothing is saved until you click a Save button or toggle an immediate-save checkbox (<strong>Admin</strong>, <strong>Confirm data</strong>, <strong>Owner occupied</strong>).</li>
+        <li>Click any row on Owners, Units, or Parking to open its detail panel below the table for editing.</li>
+        <li>Nothing is saved until you click a Save button or toggle an immediate-save checkbox (<strong>Admin</strong> or <strong>Owner occupied</strong>).</li>
       </ul>
     </section>
 
     <section class="wst-card help-card">
       <div class="wst-col-title">
         <i class="pi pi-map col-icon"></i>
-        <span>Property Maps &amp; Archive</span>
+        <span>Property Maps</span>
       </div>
       <ul>
-        <li><strong>Maps</strong>: Switch between <strong>Units Map</strong>, <strong>Hot Water</strong>, and <strong>Security Cameras</strong>, zoom up to 500%, and drag to pan.</li>
-        <li><strong>Archive</strong>: Search historical HOA records by keyword, category, and year. Click <strong>View</strong> to preview PDFs inline via temporary secure R2 links.</li>
+        <li>Switch between <strong>Units Map</strong>, <strong>Hot Water</strong>, and <strong>Security Cameras</strong> using the tabs at the top of the Maps page.</li>
+        <li>Zoom in and out from <strong>25% to 500%</strong> using the <strong>+ / &minus;</strong> buttons, <strong>Fit Page</strong>, <strong>Fit Width</strong>, or <strong>Ctrl + Scroll</strong>.</li>
+        <li>The hand tool is active by default so you can click and drag to pan around zoomed-in maps, or click <strong>Open PDF</strong> to open the file in a full browser tab for printing.</li>
       </ul>
+    </section>
+
+    <section class="wst-card help-card span-two">
+      <div class="wst-col-title">
+        <i class="pi pi-folder-open col-icon"></i>
+        <span>Archive</span>
+      </div>
+      <p class="section-lead">
+        The Archive gives authorized managers searchable access to historical HOA documents stored securely in private cloud storage.
+      </p>
+
+      <div class="inner-two-col">
+        <div>
+          <h4>Searching &amp; Filtering</h4>
+          <ul>
+            <li>The results table starts blank so you aren't overwhelmed by thousands of files at once.</li>
+            <li><strong>Keyword search</strong> matches document descriptions, filenames, dates, categories, and extracted text samples. Enter multiple words to narrow results (all words must match).</li>
+            <li><strong>Category</strong> filters by document folder (<code>01_Governance_Legal</code> through <code>13_Archives_Zips</code>) and displays the number of indexed documents per category.</li>
+            <li><strong>Year</strong> filters by <strong>Pre-2015</strong> or any specific year from <strong>2015</strong> through <strong>2030</strong>.</li>
+            <li>Combine any keyword, category, and year, then click <strong>Search</strong> (or press <strong>Enter</strong>). Click <strong>Clear</strong> to reset all filters back to the blank view.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Viewing &amp; Downloading Files</h4>
+          <ul>
+            <li>Click <strong>View</strong> (or double-click any row) to open PDFs and images in a full-screen inline preview window.</li>
+            <li>Use <strong>Open in New Tab</strong> or <strong>Download</strong> to save or print a document, or to download non-previewable files such as spreadsheets (<code>.xlsx</code>), Word documents (<code>.docx</code>), and zip archives (<code>.zip</code>).</li>
+            <li>When a search returns more than 50 matches, use <strong>Previous</strong> and <strong>Next</strong> in the bottom-right footer to page through results.</li>
+          </ul>
+          <p class="callout">
+            Archive files are private and never exposed at permanent public URLs — each preview generates a temporary 15-minute signed link available only while signed into this dashboard.
+          </p>
+        </div>
+      </div>
     </section>
 
     <section class="wst-card help-card span-two">
@@ -54,7 +90,6 @@
           <ul>
             <li><strong>All owners</strong> — every owner row.</li>
             <li><strong>Admins</strong> — owners marked Admin.</li>
-            <li><strong>Unconfirmed</strong> — Confirm data is off.</li>
             <li><strong>No email</strong> — no email on the owner row.</li>
             <li><strong>No Auth uuid</strong> — no website login yet.</li>
             <li><strong>No unit linked</strong> — not assigned to a unit (safe cleanup list).</li>
@@ -66,13 +101,13 @@
         <div>
           <h4>Detail Panel Sections</h4>
           <ul>
-            <li><strong>1. Owner Details</strong> — first name (required; may be a business), last name, street, city/state/zip, phone. Save writes only these fields.</li>
+            <li><strong>1. Owner Details</strong> — first name (required; may be a business), last name, street, city/state/zip, phone. Save writes only these fields. <strong>Admin</strong> saves immediately — grant only to Board members and trusted managers.</li>
             <li><strong>2. Units</strong> — toggle <em>Owner occupied</em> to save immediately. <em>Assign unit</em> moves that unit to this owner; the previous owner loses the unit without inserting duplicate link rows.</li>
-            <li><strong>3. Email &amp; Login</strong> — entering an email and creating a login sets temporary password <strong>123456</strong>. Once linked, email is locked so Auth stays in sync.</li>
-            <li><strong>4. Record Activity</strong> — shows last saved timestamp, who updated it, confirmation status, and <strong>Delete Owner</strong> (enabled only when no units are linked).</li>
+            <li><strong>3. Email &amp; Login</strong> — enter an email and click <strong>Save Email &amp; Create Login</strong> to create a resident login with temporary password <strong>123456</strong>. Once linked, email is locked so Auth stays in sync.</li>
+            <li><strong>4. Record Activity</strong> — shows last saved timestamp, who updated it, and <strong>Delete Owner</strong> (enabled only when no units are linked).</li>
           </ul>
           <p class="callout">
-            Never overwrite an existing owner to move them onto a new sale — create a new owner row and assign the unit to them. Unlinked old rows stay until deleted manually.
+            Never overwrite an existing owner to move them onto a new sale — click <strong>New Owner</strong> to create a new owner row and assign the unit to them. Unlinked old rows stay until deleted manually.
           </p>
         </div>
       </div>
@@ -87,12 +122,11 @@
         Units focuses on the home: occupancy, residents/tenants, and registered vehicles.
       </p>
       <ul>
-        <li>Search accepts numeric unit numbers only; presets filter by <strong>All</strong>, <strong>Owner occupied</strong>, or <strong>Tenant occupied</strong>.</li>
-        <li>Displays unit facts (street, bedrooms, square feet, and legal description unit number).</li>
+        <li>Search accepts numeric unit numbers only; presets filter by <strong>All units</strong>, <strong>Owner occupied</strong>, or <strong>Tenant occupied</strong>.</li>
+        <li>Displays unit facts (street, bedrooms, square feet, and legal description unit number) and whether the owner has a website login linked.</li>
         <li><strong>Assign New Owner</strong> creates a new owner and points this unit at them while leaving the prior owner on any other units they hold.</li>
-        <li><strong>Residents vs. Tenants</strong>: heading adapts to occupancy. Edit the owner via Owners or the Owner Edit button.</li>
-        <li><strong>Status dots</strong>: <span class="dot green"></span> all confirmed, <span class="dot yellow"></span> mixed, <span class="dot red"></span> none confirmed.</li>
-        <li>Deleting a resident removes that row; clearing a vehicle empties vehicle details while preserving the parking space.</li>
+        <li><strong>Residents vs. Tenants</strong>: heading adapts to occupancy. Edit the owner via Owners or the Owner <strong>Edit</strong> button.</li>
+        <li>Deleting a resident removes that row; clicking <strong>Clear Vehicle</strong> empties vehicle details while preserving the parking space.</li>
       </ul>
     </section>
 
