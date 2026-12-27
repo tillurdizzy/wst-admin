@@ -4,7 +4,7 @@ import { ButtonModule } from 'primeng/button';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 
 interface MapItem {
-  id: 'units' | 'hotwater' | 'cameras';
+  id: 'units' | 'hotwater' | 'cameras' | 'parking';
   label: string;
   icon: string;
   src: string;
@@ -40,6 +40,13 @@ export class MapsComponent {
       icon: 'pi-video',
       src: '/maps-security-cameras.pdf',
       description: 'Exterior camera positions and coverage zones',
+    },
+    {
+      id: 'parking',
+      label: 'Parking Spaces',
+      icon: 'pi-car',
+      src: '/parking-space-map.pdf',
+      description: 'Carport and overflow parking space layout across the property',
     },
   ];
 
