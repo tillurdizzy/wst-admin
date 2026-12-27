@@ -243,8 +243,9 @@ export class ElectionsComponent implements OnInit {
   applyFilters() {
     const q = this.search.trim().toLowerCase();
     this.filtered = this.rows.filter((row) => {
-      if (this.preset === 'proxycollected' && (row.proxy ?? '').trim().toLowerCase() !== 'collected') return false;
-      if (this.preset === 'signnow' && !row.sign_now?.trim()) return false;
+      const proxyCollected = (row.proxy ?? '').trim().toLowerCase() === 'collected';
+      if (this.preset === 'proxycollected' && !proxyCollected) return false;
+      if (this.preset === 'signnow' && (!row.sign_now?.trim() || proxyCollected)) return false;
       if (!q) return true;
       return (
         row.units.includes(q) ||
