@@ -2,7 +2,7 @@
   <div class="wst-card wst-toolbar">
     <div class="wst-toolbar-left">
       <h2 class="wst-page-title">Elections</h2>
-      <span class="wst-count-pill">{{ filtered.length }} of {{ rows.length }} owners</span>
+      <span class="wst-count-pill">{{ filteredUnitCount }} of {{ totalUnitCount }} units ({{ filtered.length }} owners)</span>
       <span class="wst-metric-pill">
         <i class="pi pi-chart-pie"></i>
         Voting FOR: {{ votingFor }}%
@@ -96,7 +96,7 @@
     </p-table>
     <div class="wst-table-footer">
       <span>Select an owner to record contact status, log outreach actions, or review history below.</span>
-      <span class="tabular">{{ filtered.length }} shown</span>
+      <span class="tabular">{{ filteredUnitCount }} units ({{ filtered.length }} owners) shown</span>
     </div>
   </div>
 

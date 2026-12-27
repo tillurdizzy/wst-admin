@@ -18,7 +18,9 @@ export interface ElectionRow {
   phone: string | null;
   unit: number | null;
   units: string;
+  unitCount: number;
   electionId: number | null;
+  electionIds: number[];
   created_at: string | null;
   notes: string | null;
   vote: string | null;
@@ -117,6 +119,14 @@ export class ElectionsComponent implements OnInit {
     this.hydrate();
   }
 
+  get totalUnitCount(): number {
+    return this.rows.reduce((sum, r) => sum + r.unitCount, 0);
+  }
+
+  get filteredUnitCount(): number {
+    return this.filtered.reduce((sum, r) => sum + r.unitCount, 0);
+  }
+
   private hydrate() {
     this.canvasGroup = this.selected?.group ?? '';
     this.contactChoice = this.choiceFromRow(this.selected?.vote ?? null, this.selected?.proxy ?? null);
@@ -149,35 +159,53 @@ export class ElectionsComponent implements OnInit {
       unitsByOwner.set(link.owner_id, list);
     }
 
-    const byOwner = new Map<string, any>();
+    const byOwner = new Map<string, any[]>();
     const byUnit = new Map<number, any>();
     for (const ballot of ballotsRes.data ?? []) {
-      const prevOwner = ballot.owner_id ? byOwner.get(ballot.owner_id) : undefined;
-      if (ballot.owner_id && (!prevOwner || ballot.id > prevOwner.id)) byOwner.set(ballot.owner_id, ballot);
+      if (ballot.owner_id) {
+        const list = byOwner.get(ballot.owner_id) ?? [];
+        list.push(ballot);
+        byOwner.set(ballot.owner_id, list);
+      }
       const prevUnit = ballot.unit != null ? byUnit.get(ballot.unit) : undefined;
       if (ballot.unit != null && (!prevUnit || ballot.id > prevUnit.id)) byUnit.set(ballot.unit, ballot);
     }
 
     this.rows = (ownersRes.data ?? []).map((owner: any) => {
-        const units = (unitsByOwner.get(owner.owner_id) ?? []).sort((a: number, b: number) => a - b);
-      const ballot = (units.length ? byUnit.get(units[0]) : undefined) ?? byOwner.get(owner.owner_id);
+      const units = (unitsByOwner.get(owner.owner_id) ?? []).sort((a: number, b: number) => a - b);
+      const ballotMap = new Map<number, any>();
+      for (const u of units) {
+        const b = byUnit.get(u);
+        if (b) ballotMap.set(b.id, b);
+      }
+      for (const b of byOwner.get(owner.owner_id) ?? []) {
+        ballotMap.set(b.id, b);
+      }
+      const ownerBallots = Array.from(ballotMap.values()).sort((a, b) => a.id - b.id);
+      const electionIds = ownerBallots.map((b) => b.id);
+      const primaryBallot =
+        ownerBallots.find((b) => (b.proxy ?? '').trim().toLowerCase() === 'collected') ??
+        (units.length ? byUnit.get(units[0]) : undefined) ??
+        ownerBallots[ownerBallots.length - 1];
       return {
         ownerId: owner.owner_id,
         name: [owner.firstname, owner.lastname].filter(Boolean).join(' ').trim(),
         email: owner.email ?? null,
         phone: owner.cell ?? null,
-        unit: units[0] ?? ballot?.unit ?? null,
+        unit: units[0] ?? primaryBallot?.unit ?? null,
         units: units.join(', '),
-        electionId: ballot?.id ?? null,
-        created_at: ballot?.created_at ?? null,
-        notes: ballot?.notes ?? null,
-        vote: ballot?.vote ?? null,
-        proxy: ballot?.proxy ?? null,
-        group: ballot?.group ?? null,
-        message: ballot?.message ?? null,
-        gmail: ballot?.gmail ?? null,
-        usps: ballot?.usps ?? null,
-        sign_now: ballot?.sign_now ?? null,
+        unitCount: units.length,
+        electionId: primaryBallot?.id ?? null,
+        electionIds,
+        created_at: primaryBallot?.created_at ?? null,
+        notes: primaryBallot?.notes ?? null,
+        vote: primaryBallot?.vote ?? null,
+        proxy: primaryBallot?.proxy ?? null,
+        group: primaryBallot?.group ?? null,
+        message: primaryBallot?.message ?? null,
+        gmail: primaryBallot?.gmail ?? null,
+        usps: primaryBallot?.usps ?? null,
+        sign_now: primaryBallot?.sign_now ?? null,
       } as ElectionRow;
     });
 
@@ -238,7 +266,7 @@ export class ElectionsComponent implements OnInit {
 
   async saveContact() {
     if (!this.selected) return;
-    if (!this.selected.electionId) {
+    if (!this.selected.electionIds.length) {
       this.error = 'No ballot row for this owner. Run the seed script.';
       return;
     }
@@ -264,14 +292,15 @@ export class ElectionsComponent implements OnInit {
     const { error } = await this.supabase.client
       .from('election')
       .update(patch)
-      .eq('id', this.selected.electionId);
+      .in('id', this.selected.electionIds);
     this.savingContact = false;
     if (error) {
       this.error = error.message;
       return;
     }
+    const count = this.selected.electionIds.length;
     this.contactChoice = null;
-    this.contactMessage = 'Contact added.';
+    this.contactMessage = count > 1 ? `Saved across ${count} units.` : 'Contact added.';
     await this.load();
   }
 
@@ -286,7 +315,7 @@ export class ElectionsComponent implements OnInit {
 
     async saveGroup() {
     if (!this.selected) return;
-    if (!this.selected.electionId) {
+    if (!this.selected.electionIds.length) {
       this.error = 'No ballot row for this owner. Run the seed script.';
       return;
     }
@@ -296,13 +325,14 @@ export class ElectionsComponent implements OnInit {
     const { error } = await this.supabase.client
       .from('election')
       .update(this.actionPatch(this.canvasGroup))
-      .eq('id', this.selected.electionId);
+      .in('id', this.selected.electionIds);
     this.savingGroup = false;
     if (error) {
       this.error = error.message;
       return;
     }
-    this.groupMessage = 'Saved.';
+    const count = this.selected.electionIds.length;
+    this.groupMessage = count > 1 ? `Saved across ${count} units.` : 'Saved.';
     await this.load();
   }
 
