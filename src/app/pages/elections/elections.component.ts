@@ -87,6 +87,7 @@ export class ElectionsComponent implements OnInit {
 
   presets = [
     { label: 'All owners', value: 'all' },
+    { label: 'Proxy collected', value: 'proxycollected' },
     { label: 'SignNow', value: 'signnow' },
     { label: 'Sort by unit', value: 'sortunit' },
   ];
@@ -214,6 +215,7 @@ export class ElectionsComponent implements OnInit {
   applyFilters() {
     const q = this.search.trim().toLowerCase();
     this.filtered = this.rows.filter((row) => {
+      if (this.preset === 'proxycollected' && (row.proxy ?? '').trim().toLowerCase() !== 'collected') return false;
       if (this.preset === 'signnow' && !row.sign_now?.trim()) return false;
       if (!q) return true;
       return (
@@ -222,6 +224,7 @@ export class ElectionsComponent implements OnInit {
         (row.phone ?? '').toLowerCase().includes(q) ||
         (row.email ?? '').toLowerCase().includes(q) ||
         (row.vote ?? '').toLowerCase().includes(q) ||
+        (row.proxy ?? '').toLowerCase().includes(q) ||
         (row.group ?? '').toLowerCase().includes(q) ||
         (row.notes ?? '').toLowerCase().includes(q)
       );
