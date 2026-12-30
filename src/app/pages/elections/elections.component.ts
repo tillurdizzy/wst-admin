@@ -258,7 +258,7 @@ export class ElectionsComponent implements OnInit {
         (row.notes ?? '').toLowerCase().includes(q)
       );
     });
-    if (this.preset === 'sortunit') {
+    if (this.preset === 'sortunit' || this.preset === 'proxycollected') {
       this.filtered.sort((a, b) => (a.unit ?? 9999) - (b.unit ?? 9999));
     } else {
       this.filtered.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
