@@ -6,7 +6,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
-import { RadioButtonModule } from 'primeng/radiobutton';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { SupabaseService } from '../../services/supabase.service';
@@ -44,7 +43,6 @@ export interface ElectionRow {
     SelectModule,
     ButtonModule,
     TextareaModule,
-    RadioButtonModule,
     ToastModule,
   ],
   templateUrl: './elections.component.html',
@@ -56,35 +54,20 @@ export class ElectionsComponent implements OnInit {
   filtered: ElectionRow[] = [];
   selected: ElectionRow | null = null;
   loading = false;
-  savingContact = false;
   savingGroup = false;
   loadError = '';
-  contactMessage = '';
   groupMessage = '';
   error = '';
   search = '';
   votingFor = '0.0';
 
   canvasGroup = '';
-  contactChoice: string | null = null;
-
-  contactFlags = [
-    'Gave booklet',
-    'Try again later',
-    'FOR Us - No Action Needed',
-    'FOR Us - Needs follow up',
-    'Proxy collected',
-    'AGAINST Us',
-    'Reset',
-  ];
 
   actionChoices = [
     { label: 'Sent SignNow', value: 'Sent SignNow' },
-    { label: 'Primary', value: 'Primary' },
-    { label: 'Gave booklet', value: 'Gave booklet' },
+    { label: 'Proxy Collected', value: 'Proxy Collected' },
     { label: 'Sent text', value: 'Sent text' },
     { label: 'Sent email', value: 'Sent email' },
-    { label: 'Sent USPS', value: 'Sent USPS' },
   ];
 
   presets = [
@@ -128,9 +111,7 @@ export class ElectionsComponent implements OnInit {
   }
 
   private hydrate() {
-    this.canvasGroup = this.selected?.group ?? '';
-    this.contactChoice = this.choiceFromRow(this.selected?.vote ?? null, this.selected?.proxy ?? null);
-    this.contactMessage = '';
+    this.canvasGroup = '';
     this.groupMessage = '';
     this.error = '';
   }
@@ -265,47 +246,6 @@ export class ElectionsComponent implements OnInit {
     }
   }
 
-  async saveContact() {
-    if (!this.selected) return;
-    if (!this.selected.electionIds.length) {
-      this.error = 'No ballot row for this owner. Run the seed script.';
-      return;
-    }
-    if (!this.contactChoice) {
-      this.error = 'Choose a status.';
-      return;
-    }
-    this.savingContact = true;
-    this.error = '';
-    this.contactMessage = '';
-    const lines = [
-      `Date: ${this.formatDate(new Date())}`,
-      `User: ${this.supabase.user()?.email || 'unknown'}`,
-      `Status: ${this.contactChoice}`,
-    ];
-    const entry = lines.join('\n');
-    const existing = (this.selected.notes ?? '').trim();
-    const notes = existing ? `${existing}\n\n${entry}` : entry;
-    const patch: { notes: string; vote?: string | null; proxy?: string | null } = { notes };
-    const mapped = this.voteProxyFor(this.contactChoice);
-    if (mapped.vote !== undefined) patch.vote = mapped.vote;
-    if (mapped.proxy !== undefined) patch.proxy = mapped.proxy;
-    const { error } = await this.supabase.client
-      .from('election')
-      .update(patch)
-      .in('id', this.selected.electionIds);
-    this.savingContact = false;
-    if (error) {
-      this.error = error.message;
-      return;
-    }
-    const count = this.selected.electionIds.length;
-    this.contactChoice = null;
-    this.contactMessage = count > 1 ? `Saved across ${count} units.` : 'Contact added.';
-    await this.load();
-  }
-
-
   formatMonthDay(value: string | null) {
     if (!value) return '';
     const raw = String(value);
@@ -314,10 +254,19 @@ export class ElectionsComponent implements OnInit {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
-    async saveGroup() {
+  async saveGroup() {
     if (!this.selected) return;
     if (!this.selected.electionIds.length) {
       this.error = 'No ballot row for this owner. Run the seed script.';
+      return;
+    }
+    if (!this.canvasGroup) {
+      this.error = 'Select an action.';
+      return;
+    }
+    const patch = this.actionPatch(this.canvasGroup);
+    if (!Object.keys(patch).length) {
+      this.error = 'Select an action.';
       return;
     }
     this.savingGroup = true;
@@ -325,7 +274,7 @@ export class ElectionsComponent implements OnInit {
     this.groupMessage = '';
     const { error } = await this.supabase.client
       .from('election')
-      .update(this.actionPatch(this.canvasGroup))
+      .update(patch)
       .in('id', this.selected.electionIds);
     this.savingGroup = false;
     if (error) {
@@ -333,53 +282,33 @@ export class ElectionsComponent implements OnInit {
       return;
     }
     const count = this.selected.electionIds.length;
+    this.canvasGroup = '';
     this.groupMessage = count > 1 ? `Saved across ${count} units.` : 'Saved.';
     await this.load();
   }
 
-  private actionPatch(choice: string) {
+  private actionPatch(choice: string): Record<string, unknown> {
     const today = new Date().toISOString().slice(0, 10);
     switch (choice) {
-      case 'Primary':
-        return { group: 'Primary' };
-      case 'Gave booklet':
-        return { booklet: true };
+      case 'Proxy Collected': {
+        const entry = [
+          `Date: ${this.formatDate(new Date())}`,
+          `User: ${this.supabase.user()?.email || 'unknown'}`,
+          'Status: Proxy Collected',
+        ].join('\n');
+        const existing = (this.selected?.notes ?? '').trim();
+        const notes = existing ? `${existing}\n\n${entry}` : entry;
+        return { vote: 'FOR', proxy: 'Collected', notes };
+      }
       case 'Sent text':
         return { message: today };
       case 'Sent email':
         return { gmail: today };
-      case 'Sent USPS':
-        return { usps: today };
       case 'Sent SignNow':
         return { sign_now: today };
       default:
         return {};
     }
-  }
-
-  private voteProxyFor(choice: string): { vote?: string | null; proxy?: string | null } {
-    switch (choice) {
-      case 'FOR Us - No Action Needed':
-        return { vote: 'FOR', proxy: 'NA' };
-      case 'FOR Us - Needs follow up':
-        return { vote: 'FOR', proxy: 'Promised' };
-      case 'Proxy collected':
-        return { vote: 'FOR', proxy: 'Collected' };
-      case 'AGAINST Us':
-        return { vote: 'AGAINST', proxy: null };
-      case 'Reset':
-        return { vote: null, proxy: null };
-      default:
-        return {};
-    }
-  }
-
-  private choiceFromRow(vote: string | null, proxy: string | null): string | null {
-    if (proxy === 'Collected') return 'Proxy collected';
-    if (proxy === 'Promised') return 'FOR Us - Needs follow up';
-    if ((vote ?? '').toUpperCase() === 'FOR') return 'FOR Us - No Action Needed';
-    if ((vote ?? '').toUpperCase() === 'AGAINST') return 'AGAINST Us';
-    return null;
   }
 
   private formatDate(date: Date) {

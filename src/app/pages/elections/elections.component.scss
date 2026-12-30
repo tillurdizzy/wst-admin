@@ -17,7 +17,7 @@
 .panel-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: 18rem 16rem minmax(0, 1fr);
+  grid-template-columns: 18rem minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -30,22 +30,6 @@
   background: var(--wst-surface-subtle);
   border: 1px solid var(--wst-border);
   border-radius: 10px;
-}
-
-.flag-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.flag {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: var(--wst-text);
-  cursor: pointer;
 }
 
 :host ::ng-deep .action-select {

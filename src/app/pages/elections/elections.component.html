@@ -95,7 +95,7 @@
       </ng-template>
     </p-table>
     <div class="wst-table-footer">
-      <span>Select an owner to record contact status, log outreach actions, or review history below.</span>
+      <span>Select an owner to log actions or review contact history below.</span>
       <span class="tabular">{{ filteredUnitCount }} units ({{ filtered.length }} owners) shown</span>
     </div>
   </div>
@@ -113,29 +113,12 @@
     </div>
 
     <div class="panel-grid">
-      <div class="subcard flags">
-        <div class="wst-col-title">
-          <i class="pi pi-list-check col-icon"></i>
-          <span>Contact Summary</span>
-        </div>
-        <div class="flag-list">
-          <label class="flag" *ngFor="let flag of contactFlags" [for]="'flag-' + flag">
-            <p-radiobutton [name]="'status-' + selected.ownerId" [value]="flag" [(ngModel)]="contactChoice" [inputId]="'flag-' + flag" />
-            <span>{{ flag }}</span>
-          </label>
-        </div>
-        <div class="col-footer">
-          <p-button label="Submit Status" icon="pi pi-check" size="small" [loading]="savingContact" (onClick)="saveContact()" />
-          <p class="wst-msg-ok inline-msg" *ngIf="contactMessage">{{ contactMessage }}</p>
-        </div>
-      </div>
-
       <div class="subcard actions-col">
         <div class="wst-col-title">
           <i class="pi pi-send col-icon"></i>
           <span>Actions</span>
         </div>
-        <label class="wst-field-label">Log Outreach Action</label>
+        <label class="wst-field-label">Select Action</label>
         <p-select
           [options]="actionChoices"
           optionLabel="label"
