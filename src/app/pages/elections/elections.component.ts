@@ -30,6 +30,7 @@ export interface ElectionRow {
   gmail: string | null;
   usps: string | null;
   sign_now: string | null;
+  todo: string | null;
 }
 
 @Component({
@@ -57,10 +58,12 @@ export class ElectionsComponent implements OnInit {
   savingAction = false;
   savingVote = false;
   savingProxy = false;
+  savingTodo = false;
   loadError = '';
   actionMessage = '';
   voteMessage = '';
   proxyMessage = '';
+  todoMessage = '';
   error = '';
   search = '';
   votingFor = '0.0';
@@ -69,6 +72,8 @@ export class ElectionsComponent implements OnInit {
   votingAgainstUnits = 0;
 
   selectedAction = '';
+  selectedTodo = '';
+  todoCustom = '';
   voteFor = false;
   voteAgainst = false;
   proxyCollected = false;
@@ -79,6 +84,12 @@ export class ElectionsComponent implements OnInit {
     { label: 'Sent SignNow', value: 'Sent SignNow' },
     { label: 'Sent Text', value: 'Sent Text' },
     { label: 'Sent Email', value: 'Sent Email' },
+  ];
+
+  todoChoices = [
+    { label: 'Send SignNow', value: 'Send SignNow' },
+    { label: 'Visit', value: 'Visit' },
+    { label: 'Send Text Message', value: 'Send Text Message' },
   ];
 
   presets = [
@@ -132,9 +143,12 @@ export class ElectionsComponent implements OnInit {
     this.proxyInPerson = proxy === 'in person';
     if (clearMessages) {
       this.selectedAction = '';
+      this.selectedTodo = '';
+      this.todoCustom = '';
       this.actionMessage = '';
       this.voteMessage = '';
       this.proxyMessage = '';
+      this.todoMessage = '';
       this.error = '';
     }
   }
@@ -145,7 +159,7 @@ export class ElectionsComponent implements OnInit {
     const [ownersRes, linksRes, ballotsRes, unitsRes] = await Promise.all([
       this.supabase.client.from('owners').select('owner_id, firstname, lastname, email, cell'),
       this.supabase.client.from('unit_owners').select('unit, owner_id'),
-      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", booklet, message, gmail, usps, sign_now, owner_id'),
+      this.supabase.client.from('election').select('id, created_at, name, unit, notes, vote, proxy, "group", booklet, message, gmail, usps, sign_now, todo, owner_id'),
       this.supabase.client.from('units').select('unit, share'),
     ]);
     this.loading = false;
@@ -210,6 +224,7 @@ export class ElectionsComponent implements OnInit {
         gmail: primaryBallot?.gmail ?? null,
         usps: primaryBallot?.usps ?? null,
         sign_now: primaryBallot?.sign_now ?? null,
+        todo: primaryBallot?.todo ?? null,
       } as ElectionRow;
     });
 
@@ -275,6 +290,7 @@ export class ElectionsComponent implements OnInit {
         (row.email ?? '').toLowerCase().includes(q) ||
         (row.vote ?? '').toLowerCase().includes(q) ||
         (row.proxy ?? '').toLowerCase().includes(q) ||
+        (row.todo ?? '').toLowerCase().includes(q) ||
         (row.group ?? '').toLowerCase().includes(q) ||
         (row.notes ?? '').toLowerCase().includes(q)
       );
@@ -401,6 +417,62 @@ export class ElectionsComponent implements OnInit {
         ? `Saved ${nextProxy} across ${count} units.`
         : `Saved ${nextProxy}.`
       : 'Proxy cleared.';
+    await this.load();
+  }
+
+  async saveTodo() {
+    if (!this.selected) return;
+    if (!this.selected.electionIds.length) {
+      this.error = 'No ballot row for this owner. Run the seed script.';
+      return;
+    }
+    const custom = this.todoCustom.trim();
+    const value =
+      this.selectedTodo && custom
+        ? `${this.selectedTodo}: ${custom}`
+        : custom || this.selectedTodo;
+
+    if (!value) {
+      this.error = 'Select a To Do option or enter custom text.';
+      return;
+    }
+
+    this.savingTodo = true;
+    this.error = '';
+    this.todoMessage = '';
+    const { error } = await this.supabase.client
+      .from('election')
+      .update({ todo: value })
+      .in('id', this.selected.electionIds);
+    this.savingTodo = false;
+    if (error) {
+      this.error = error.message;
+      return;
+    }
+    const count = this.selected.electionIds.length;
+    this.selectedTodo = '';
+    this.todoCustom = '';
+    this.todoMessage = count > 1 ? `Saved across ${count} units.` : 'Saved.';
+    await this.load();
+  }
+
+  async clearTodo() {
+    if (!this.selected || !this.selected.electionIds.length) return;
+    this.savingTodo = true;
+    this.error = '';
+    this.todoMessage = '';
+    const { error } = await this.supabase.client
+      .from('election')
+      .update({ todo: null })
+      .in('id', this.selected.electionIds);
+    this.savingTodo = false;
+    if (error) {
+      this.error = error.message;
+      return;
+    }
+    this.selectedTodo = '';
+    this.todoCustom = '';
+    this.todoMessage = 'To Do cleared.';
     await this.load();
   }
 }

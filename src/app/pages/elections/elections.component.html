@@ -50,16 +50,14 @@
     >
       <ng-template #header>
         <tr>
-          <th style="width: 15%">Name</th>
-          <th style="width: 6%">Unit</th>
-          <th style="width: 11%">Phone</th>
-          <th style="width: 19%">Email</th>
+          <th style="width: 18%">Name</th>
+          <th style="width: 7%">Unit</th>
+          <th style="width: 12%">Phone</th>
+          <th style="width: 21%">Email</th>
           <th style="width: 8%">Vote</th>
-          <th style="width: 9%">Proxy</th>
-          <th style="width: 8%">Message</th>
-          <th style="width: 8%">Sent Email</th>
-          <th style="width: 8%">USPS</th>
+          <th style="width: 10%">Proxy</th>
           <th style="width: 8%">SignNow</th>
+          <th style="width: 16%">To Do</th>
         </tr>
       </ng-template>
       <ng-template #body let-row>
@@ -86,15 +84,13 @@
               {{ row.proxy }}
             </span>
           </td>
-          <td class="tabular">{{ formatMonthDay(row.message) }}</td>
-          <td class="tabular">{{ formatMonthDay(row.gmail) }}</td>
-          <td class="tabular">{{ formatMonthDay(row.usps) }}</td>
           <td class="tabular">{{ formatMonthDay(row.sign_now) }}</td>
+          <td [title]="row.todo || ''">{{ row.todo }}</td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="10">No owners match the current search.</td>
+          <td colspan="8">No owners match the current search.</td>
         </tr>
       </ng-template>
     </p-table>
@@ -204,6 +200,48 @@
           </label>
         </div>
         <p class="wst-msg-ok inline-msg" *ngIf="proxyMessage">{{ proxyMessage }}</p>
+      </div>
+
+      <div class="subcard todo-card">
+        <div class="wst-col-title">
+          <i class="pi pi-list-check col-icon"></i>
+          <span>To Do</span>
+        </div>
+        <p-select
+          [options]="todoChoices"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="selectedTodo"
+          placeholder="Select a to do"
+          styleClass="action-select"
+        />
+        <input
+          pInputText
+          class="todo-input"
+          [(ngModel)]="todoCustom"
+          (keydown.enter)="saveTodo()"
+          placeholder="Or type custom to do..."
+        />
+        <div class="col-footer">
+          <p-button
+            label="Submit"
+            icon="pi pi-check"
+            size="small"
+            [disabled]="!selectedTodo && !todoCustom.trim()"
+            [loading]="savingTodo"
+            (onClick)="saveTodo()"
+          />
+          <p-button
+            *ngIf="selected.todo"
+            label="Clear"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            [loading]="savingTodo"
+            (onClick)="clearTodo()"
+          />
+          <p class="wst-msg-ok inline-msg" *ngIf="todoMessage">{{ todoMessage }}</p>
+        </div>
       </div>
     </div>
 
