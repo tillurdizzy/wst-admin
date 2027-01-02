@@ -60,12 +60,14 @@ export class ElectionsComponent implements OnInit {
   error = '';
   search = '';
   votingFor = '0.0';
+  votingAgainst = '0.0';
 
   canvasGroup = '';
 
   actionChoices = [
     { label: 'Sent SignNow', value: 'Sent SignNow' },
     { label: 'Proxy Collected', value: 'Proxy Collected' },
+    { label: 'Voting AGAINST', value: 'Voting AGAINST' },
     { label: 'Sent text', value: 'Sent text' },
     { label: 'Sent email', value: 'Sent email' },
   ];
@@ -191,16 +193,18 @@ export class ElectionsComponent implements OnInit {
     });
 
     this.applyFilters();
-    this.votingFor = this.calcVotingFor(unitsRes.data ?? [], unitsByOwner);
+    const shares = this.calcVoteShares(unitsRes.data ?? [], unitsByOwner);
+    this.votingFor = shares.forPct;
+    this.votingAgainst = shares.againstPct;
     if (this.selected) {
       this.selected = this.rows.find((r) => r.ownerId === this.selected!.ownerId) ?? null;
     }
   }
 
-  private calcVotingFor(
+  private calcVoteShares(
     unitRows: { unit: number; share: number | string | null }[],
     unitsByOwner: Map<string, number[]>
-  ) {
+  ): { forPct: string; againstPct: string } {
     const shareByUnit = new Map<number, number>();
     let total = 0;
     for (const row of unitRows) {
@@ -209,16 +213,26 @@ export class ElectionsComponent implements OnInit {
       shareByUnit.set(row.unit, share);
       total += share;
     }
-    if (!total) return '0.0';
+    if (!total) return { forPct: '0.0', againstPct: '0.0' };
 
     const forUnits = new Set<number>();
+    const againstUnits = new Set<number>();
     for (const owner of this.rows) {
-      if (!(owner.vote ?? '').toUpperCase().includes('FOR')) continue;
-      for (const unit of unitsByOwner.get(owner.ownerId) ?? []) forUnits.add(unit);
+      const v = (owner.vote ?? '').toUpperCase();
+      if (v.includes('FOR')) {
+        for (const unit of unitsByOwner.get(owner.ownerId) ?? []) forUnits.add(unit);
+      } else if (v.includes('AGAINST')) {
+        for (const unit of unitsByOwner.get(owner.ownerId) ?? []) againstUnits.add(unit);
+      }
     }
     let forShare = 0;
     for (const unit of forUnits) forShare += shareByUnit.get(unit) ?? 0;
-    return ((forShare / total) * 100).toFixed(1);
+    let againstShare = 0;
+    for (const unit of againstUnits) againstShare += shareByUnit.get(unit) ?? 0;
+    return {
+      forPct: ((forShare / total) * 100).toFixed(1),
+      againstPct: ((againstShare / total) * 100).toFixed(1),
+    };
   }
 
   applyFilters() {
@@ -299,6 +313,16 @@ export class ElectionsComponent implements OnInit {
         const existing = (this.selected?.notes ?? '').trim();
         const notes = existing ? `${existing}\n\n${entry}` : entry;
         return { vote: 'FOR', proxy: 'Collected', notes };
+      }
+      case 'Voting AGAINST': {
+        const entry = [
+          `Date: ${this.formatDate(new Date())}`,
+          `User: ${this.supabase.user()?.email || 'unknown'}`,
+          'Status: Voting AGAINST',
+        ].join('\n');
+        const existing = (this.selected?.notes ?? '').trim();
+        const notes = existing ? `${existing}\n\n${entry}` : entry;
+        return { vote: 'AGAINST', proxy: null, notes };
       }
       case 'Sent text':
         return { message: today };
