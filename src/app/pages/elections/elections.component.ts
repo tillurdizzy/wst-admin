@@ -60,7 +60,9 @@ export class ElectionsComponent implements OnInit {
   error = '';
   search = '';
   votingFor = '0.0';
+  votingForUnits = 0;
   votingAgainst = '0.0';
+  votingAgainstUnits = 0;
 
   canvasGroup = '';
 
@@ -195,7 +197,9 @@ export class ElectionsComponent implements OnInit {
     this.applyFilters();
     const shares = this.calcVoteShares(unitsRes.data ?? [], unitsByOwner);
     this.votingFor = shares.forPct;
+    this.votingForUnits = shares.forUnits;
     this.votingAgainst = shares.againstPct;
+    this.votingAgainstUnits = shares.againstUnits;
     if (this.selected) {
       this.selected = this.rows.find((r) => r.ownerId === this.selected!.ownerId) ?? null;
     }
@@ -204,7 +208,7 @@ export class ElectionsComponent implements OnInit {
   private calcVoteShares(
     unitRows: { unit: number; share: number | string | null }[],
     unitsByOwner: Map<string, number[]>
-  ): { forPct: string; againstPct: string } {
+  ): { forPct: string; forUnits: number; againstPct: string; againstUnits: number } {
     const shareByUnit = new Map<number, number>();
     let total = 0;
     for (const row of unitRows) {
@@ -213,7 +217,7 @@ export class ElectionsComponent implements OnInit {
       shareByUnit.set(row.unit, share);
       total += share;
     }
-    if (!total) return { forPct: '0.0', againstPct: '0.0' };
+    if (!total) return { forPct: '0.0', forUnits: 0, againstPct: '0.0', againstUnits: 0 };
 
     const forUnits = new Set<number>();
     const againstUnits = new Set<number>();
@@ -231,7 +235,9 @@ export class ElectionsComponent implements OnInit {
     for (const unit of againstUnits) againstShare += shareByUnit.get(unit) ?? 0;
     return {
       forPct: ((forShare / total) * 100).toFixed(1),
+      forUnits: forUnits.size,
       againstPct: ((againstShare / total) * 100).toFixed(1),
+      againstUnits: againstUnits.size,
     };
   }
 
