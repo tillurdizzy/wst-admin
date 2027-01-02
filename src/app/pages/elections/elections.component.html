@@ -41,7 +41,7 @@
       [value]="filtered"
       [loading]="loading"
       [scrollable]="true"
-      scrollHeight="360px"
+      scrollHeight="420px"
       dataKey="ownerId"
       selectionMode="single"
       [(selection)]="selected"
@@ -99,7 +99,7 @@
       </ng-template>
     </p-table>
     <div class="wst-table-footer">
-      <span>Select an owner to log actions or review contact history below.</span>
+      <span>Select an owner to log outreach actions, vote, or proxy status below.</span>
       <span class="tabular">{{ filteredUnitCount }} units ({{ filtered.length }} owners) shown</span>
     </div>
   </div>
@@ -117,32 +117,93 @@
     </div>
 
     <div class="panel-grid">
-      <div class="subcard actions-col">
+      <div class="subcard">
         <div class="wst-col-title">
           <i class="pi pi-send col-icon"></i>
           <span>Actions</span>
         </div>
-        <label class="wst-field-label">Select Action</label>
         <p-select
           [options]="actionChoices"
           optionLabel="label"
           optionValue="value"
-          [(ngModel)]="canvasGroup"
+          [(ngModel)]="selectedAction"
           placeholder="Select an action"
           styleClass="action-select"
         />
         <div class="col-footer">
-          <p-button label="Submit Action" icon="pi pi-send" size="small" [loading]="savingGroup" (onClick)="saveGroup()" />
-          <p class="wst-msg-ok inline-msg" *ngIf="groupMessage">{{ groupMessage }}</p>
+          <p-button label="Submit" icon="pi pi-send" size="small" [disabled]="!selectedAction" [loading]="savingAction" (onClick)="saveAction()" />
+          <p class="wst-msg-ok inline-msg" *ngIf="actionMessage">{{ actionMessage }}</p>
         </div>
       </div>
 
-      <div class="subcard history">
+      <div class="subcard">
         <div class="wst-col-title">
-          <i class="pi pi-history col-icon"></i>
-          <span>Contact History</span>
+          <i class="pi pi-thumbs-up col-icon"></i>
+          <span>Vote</span>
         </div>
-        <textarea pTextarea [ngModel]="selected.notes || ''" rows="10" readonly placeholder="No contact history recorded yet."></textarea>
+        <div class="check-list">
+          <label class="check-item" for="vote-for">
+            <p-checkbox
+              [binary]="true"
+              [(ngModel)]="voteFor"
+              (ngModelChange)="toggleVote('FOR', $event)"
+              [disabled]="savingVote"
+              inputId="vote-for"
+            />
+            <span>Voting For</span>
+          </label>
+          <label class="check-item" for="vote-against">
+            <p-checkbox
+              [binary]="true"
+              [(ngModel)]="voteAgainst"
+              (ngModelChange)="toggleVote('AGAINST', $event)"
+              [disabled]="savingVote"
+              inputId="vote-against"
+            />
+            <span>Voting Against</span>
+          </label>
+        </div>
+        <p class="wst-msg-ok inline-msg" *ngIf="voteMessage">{{ voteMessage }}</p>
+      </div>
+
+      <div class="subcard">
+        <div class="wst-col-title">
+          <i class="pi pi-file-check col-icon"></i>
+          <span>Proxy</span>
+        </div>
+        <div class="check-list">
+          <label class="check-item" for="proxy-collected">
+            <p-checkbox
+              [binary]="true"
+              [(ngModel)]="proxyCollected"
+              (ngModelChange)="toggleProxy('Collected', $event)"
+              [disabled]="savingProxy"
+              inputId="proxy-collected"
+            />
+            <span>Collected</span>
+          </label>
+          <label class="check-item" for="proxy-promised">
+            <p-checkbox
+              [binary]="true"
+              [(ngModel)]="proxyPromised"
+              (ngModelChange)="toggleProxy('Promised', $event)"
+              [disabled]="savingProxy"
+              inputId="proxy-promised"
+            />
+            <span>Promised</span>
+          </label>
+          <label class="check-item" for="proxy-inperson">
+            <p-checkbox
+              [binary]="true"
+              [(ngModel)]="proxyInPerson"
+              (ngModelChange)="toggleProxy('In Person', $event)"
+              [disabled]="savingProxy"
+              inputId="proxy-inperson"
+            />
+            <span>In Person</span>
+          </label>
+        </div>
+        <p class="wst-msg-ok inline-msg" *ngIf="proxyMessage">{{ proxyMessage }}</p>
       </div>
     </div>
 

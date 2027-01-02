@@ -5,7 +5,7 @@ import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
-import { TextareaModule } from 'primeng/textarea';
+import { CheckboxModule } from 'primeng/checkbox';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { SupabaseService } from '../../services/supabase.service';
@@ -42,7 +42,7 @@ export interface ElectionRow {
     InputTextModule,
     SelectModule,
     ButtonModule,
-    TextareaModule,
+    CheckboxModule,
     ToastModule,
   ],
   templateUrl: './elections.component.html',
@@ -54,9 +54,13 @@ export class ElectionsComponent implements OnInit {
   filtered: ElectionRow[] = [];
   selected: ElectionRow | null = null;
   loading = false;
-  savingGroup = false;
+  savingAction = false;
+  savingVote = false;
+  savingProxy = false;
   loadError = '';
-  groupMessage = '';
+  actionMessage = '';
+  voteMessage = '';
+  proxyMessage = '';
   error = '';
   search = '';
   votingFor = '0.0';
@@ -64,17 +68,17 @@ export class ElectionsComponent implements OnInit {
   votingAgainst = '0.0';
   votingAgainstUnits = 0;
 
-  canvasGroup = '';
+  selectedAction = '';
+  voteFor = false;
+  voteAgainst = false;
+  proxyCollected = false;
+  proxyPromised = false;
+  proxyInPerson = false;
 
   actionChoices = [
     { label: 'Sent SignNow', value: 'Sent SignNow' },
-    { label: 'Proxy Collected', value: 'Proxy Collected' },
-    { label: 'Proxy Promised', value: 'Proxy Promised' },
-    { label: 'In Person', value: 'In Person' },
-    { label: 'Voting FOR', value: 'Voting FOR' },
-    { label: 'Voting AGAINST', value: 'Voting AGAINST' },
-    { label: 'Sent text', value: 'Sent text' },
-    { label: 'Sent email', value: 'Sent email' },
+    { label: 'Sent Text', value: 'Sent Text' },
+    { label: 'Sent Email', value: 'Sent Email' },
   ];
 
   presets = [
@@ -107,7 +111,7 @@ export class ElectionsComponent implements OnInit {
     const row = event?.data;
     if (!row) return;
     this.selected = Array.isArray(row) ? row[0] ?? null : row;
-    this.hydrate();
+    this.hydrate(true);
   }
 
   get totalUnitCount(): number {
@@ -118,10 +122,21 @@ export class ElectionsComponent implements OnInit {
     return this.filtered.reduce((sum, r) => sum + r.unitCount, 0);
   }
 
-  private hydrate() {
-    this.canvasGroup = '';
-    this.groupMessage = '';
-    this.error = '';
+  private hydrate(clearMessages = false) {
+    const vote = (this.selected?.vote ?? '').trim().toUpperCase();
+    const proxy = (this.selected?.proxy ?? '').trim().toLowerCase();
+    this.voteFor = vote.includes('FOR');
+    this.voteAgainst = vote.includes('AGAINST');
+    this.proxyCollected = proxy === 'collected';
+    this.proxyPromised = proxy === 'promised';
+    this.proxyInPerson = proxy === 'in person';
+    if (clearMessages) {
+      this.selectedAction = '';
+      this.actionMessage = '';
+      this.voteMessage = '';
+      this.proxyMessage = '';
+      this.error = '';
+    }
   }
 
   async load() {
@@ -206,6 +221,7 @@ export class ElectionsComponent implements OnInit {
     this.votingAgainstUnits = shares.againstUnits;
     if (this.selected) {
       this.selected = this.rows.find((r) => r.ownerId === this.selected!.ownerId) ?? null;
+      this.hydrate(false);
     }
   }
 
@@ -286,104 +302,105 @@ export class ElectionsComponent implements OnInit {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
-  async saveGroup() {
+  async saveAction() {
     if (!this.selected) return;
     if (!this.selected.electionIds.length) {
       this.error = 'No ballot row for this owner. Run the seed script.';
       return;
     }
-    if (!this.canvasGroup) {
+    const today = new Date().toISOString().slice(0, 10);
+    let patch: Record<string, string> | null = null;
+    if (this.selectedAction === 'Sent SignNow') patch = { sign_now: today };
+    else if (this.selectedAction === 'Sent Text') patch = { message: today };
+    else if (this.selectedAction === 'Sent Email') patch = { gmail: today };
+
+    if (!patch) {
       this.error = 'Select an action.';
       return;
     }
-    const patch = this.actionPatch(this.canvasGroup);
-    if (!Object.keys(patch).length) {
-      this.error = 'Select an action.';
-      return;
-    }
-    this.savingGroup = true;
+
+    this.savingAction = true;
     this.error = '';
-    this.groupMessage = '';
+    this.actionMessage = '';
     const { error } = await this.supabase.client
       .from('election')
       .update(patch)
       .in('id', this.selected.electionIds);
-    this.savingGroup = false;
+    this.savingAction = false;
     if (error) {
       this.error = error.message;
       return;
     }
     const count = this.selected.electionIds.length;
-    this.canvasGroup = '';
-    this.groupMessage = count > 1 ? `Saved across ${count} units.` : 'Saved.';
+    this.selectedAction = '';
+    this.actionMessage = count > 1 ? `Saved across ${count} units.` : 'Saved.';
     await this.load();
   }
 
-  private actionPatch(choice: string): Record<string, unknown> {
-    const today = new Date().toISOString().slice(0, 10);
-    switch (choice) {
-      case 'Proxy Collected': {
-        const entry = [
-          `Date: ${this.formatDate(new Date())}`,
-          `User: ${this.supabase.user()?.email || 'unknown'}`,
-          'Status: Proxy Collected',
-        ].join('\n');
-        const existing = (this.selected?.notes ?? '').trim();
-        const notes = existing ? `${existing}\n\n${entry}` : entry;
-        return { vote: 'FOR', proxy: 'Collected', notes };
-      }
-      case 'Proxy Promised': {
-        const entry = [
-          `Date: ${this.formatDate(new Date())}`,
-          `User: ${this.supabase.user()?.email || 'unknown'}`,
-          'Status: Proxy Promised',
-        ].join('\n');
-        const existing = (this.selected?.notes ?? '').trim();
-        const notes = existing ? `${existing}\n\n${entry}` : entry;
-        return { vote: 'FOR', proxy: 'Promised', notes };
-      }
-      case 'In Person': {
-        const entry = [
-          `Date: ${this.formatDate(new Date())}`,
-          `User: ${this.supabase.user()?.email || 'unknown'}`,
-          'Status: In Person',
-        ].join('\n');
-        const existing = (this.selected?.notes ?? '').trim();
-        const notes = existing ? `${existing}\n\n${entry}` : entry;
-        return { proxy: 'In Person', notes };
-      }
-      case 'Voting FOR': {
-        const entry = [
-          `Date: ${this.formatDate(new Date())}`,
-          `User: ${this.supabase.user()?.email || 'unknown'}`,
-          'Status: Voting FOR',
-        ].join('\n');
-        const existing = (this.selected?.notes ?? '').trim();
-        const notes = existing ? `${existing}\n\n${entry}` : entry;
-        return { vote: 'FOR', notes };
-      }
-      case 'Voting AGAINST': {
-        const entry = [
-          `Date: ${this.formatDate(new Date())}`,
-          `User: ${this.supabase.user()?.email || 'unknown'}`,
-          'Status: Voting AGAINST',
-        ].join('\n');
-        const existing = (this.selected?.notes ?? '').trim();
-        const notes = existing ? `${existing}\n\n${entry}` : entry;
-        return { vote: 'AGAINST', proxy: null, notes };
-      }
-      case 'Sent text':
-        return { message: today };
-      case 'Sent email':
-        return { gmail: today };
-      case 'Sent SignNow':
-        return { sign_now: today };
-      default:
-        return {};
+  async toggleVote(choice: 'FOR' | 'AGAINST', checked: boolean) {
+    if (!this.selected) return;
+    if (!this.selected.electionIds.length) {
+      this.error = 'No ballot row for this owner. Run the seed script.';
+      this.hydrate(false);
+      return;
     }
+    const nextVote = checked ? choice : null;
+    this.voteFor = nextVote === 'FOR';
+    this.voteAgainst = nextVote === 'AGAINST';
+
+    this.savingVote = true;
+    this.error = '';
+    this.voteMessage = '';
+    const { error } = await this.supabase.client
+      .from('election')
+      .update({ vote: nextVote })
+      .in('id', this.selected.electionIds);
+    this.savingVote = false;
+    if (error) {
+      this.error = error.message;
+      this.hydrate(false);
+      return;
+    }
+    const count = this.selected.electionIds.length;
+    this.voteMessage = nextVote
+      ? count > 1
+        ? `Saved ${nextVote} across ${count} units.`
+        : `Saved ${nextVote}.`
+      : 'Vote cleared.';
+    await this.load();
   }
 
-  private formatDate(date: Date) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  async toggleProxy(choice: 'Collected' | 'Promised' | 'In Person', checked: boolean) {
+    if (!this.selected) return;
+    if (!this.selected.electionIds.length) {
+      this.error = 'No ballot row for this owner. Run the seed script.';
+      this.hydrate(false);
+      return;
+    }
+    const nextProxy = checked ? choice : null;
+    this.proxyCollected = nextProxy === 'Collected';
+    this.proxyPromised = nextProxy === 'Promised';
+    this.proxyInPerson = nextProxy === 'In Person';
+
+    this.savingProxy = true;
+    this.error = '';
+    this.proxyMessage = '';
+    const { error } = await this.supabase.client
+      .from('election')
+      .update({ proxy: nextProxy })
+      .in('id', this.selected.electionIds);
+    this.savingProxy = false;
+    if (error) {
+      this.error = error.message;
+      this.hydrate(false);
+      return;
+    }
+    const count = this.selected.electionIds.length;
+    this.proxyMessage = nextProxy
+      ? count > 1
+        ? `Saved ${nextProxy} across ${count} units.`
+        : `Saved ${nextProxy}.`
+      : 'Proxy cleared.';
+    await this.load();
   }
 }
