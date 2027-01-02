@@ -81,7 +81,7 @@
             <span
               *ngIf="row.proxy"
               class="wst-badge"
-              [ngClass]="row.proxy === 'Collected' ? 'teal' : row.proxy === 'Promised' ? 'amber' : 'slate'"
+              [ngClass]="row.proxy === 'Collected' ? 'teal' : row.proxy === 'Promised' ? 'amber' : row.proxy === 'In Person' ? 'blue' : 'slate'"
             >
               {{ row.proxy }}
             </span>

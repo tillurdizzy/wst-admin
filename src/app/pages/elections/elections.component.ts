@@ -69,6 +69,8 @@ export class ElectionsComponent implements OnInit {
   actionChoices = [
     { label: 'Sent SignNow', value: 'Sent SignNow' },
     { label: 'Proxy Collected', value: 'Proxy Collected' },
+    { label: 'Proxy Promised', value: 'Proxy Promised' },
+    { label: 'In Person', value: 'In Person' },
     { label: 'Voting FOR', value: 'Voting FOR' },
     { label: 'Voting AGAINST', value: 'Voting AGAINST' },
     { label: 'Sent text', value: 'Sent text' },
@@ -329,6 +331,26 @@ export class ElectionsComponent implements OnInit {
         const existing = (this.selected?.notes ?? '').trim();
         const notes = existing ? `${existing}\n\n${entry}` : entry;
         return { vote: 'FOR', proxy: 'Collected', notes };
+      }
+      case 'Proxy Promised': {
+        const entry = [
+          `Date: ${this.formatDate(new Date())}`,
+          `User: ${this.supabase.user()?.email || 'unknown'}`,
+          'Status: Proxy Promised',
+        ].join('\n');
+        const existing = (this.selected?.notes ?? '').trim();
+        const notes = existing ? `${existing}\n\n${entry}` : entry;
+        return { vote: 'FOR', proxy: 'Promised', notes };
+      }
+      case 'In Person': {
+        const entry = [
+          `Date: ${this.formatDate(new Date())}`,
+          `User: ${this.supabase.user()?.email || 'unknown'}`,
+          'Status: In Person',
+        ].join('\n');
+        const existing = (this.selected?.notes ?? '').trim();
+        const notes = existing ? `${existing}\n\n${entry}` : entry;
+        return { proxy: 'In Person', notes };
       }
       case 'Voting FOR': {
         const entry = [
