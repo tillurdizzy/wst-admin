@@ -69,6 +69,7 @@ export class ElectionsComponent implements OnInit {
   actionChoices = [
     { label: 'Sent SignNow', value: 'Sent SignNow' },
     { label: 'Proxy Collected', value: 'Proxy Collected' },
+    { label: 'Voting FOR', value: 'Voting FOR' },
     { label: 'Voting AGAINST', value: 'Voting AGAINST' },
     { label: 'Sent text', value: 'Sent text' },
     { label: 'Sent email', value: 'Sent email' },
@@ -328,6 +329,16 @@ export class ElectionsComponent implements OnInit {
         const existing = (this.selected?.notes ?? '').trim();
         const notes = existing ? `${existing}\n\n${entry}` : entry;
         return { vote: 'FOR', proxy: 'Collected', notes };
+      }
+      case 'Voting FOR': {
+        const entry = [
+          `Date: ${this.formatDate(new Date())}`,
+          `User: ${this.supabase.user()?.email || 'unknown'}`,
+          'Status: Voting FOR',
+        ].join('\n');
+        const existing = (this.selected?.notes ?? '').trim();
+        const notes = existing ? `${existing}\n\n${entry}` : entry;
+        return { vote: 'FOR', notes };
       }
       case 'Voting AGAINST': {
         const entry = [
