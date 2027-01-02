@@ -79,6 +79,7 @@ export class ElectionsComponent implements OnInit {
     { label: 'Proxy collected', value: 'proxycollected' },
     { label: 'SignNow', value: 'signnow' },
     { label: 'Sort by unit', value: 'sortunit' },
+    { label: 'Sort by vote', value: 'sortvote' },
   ];
   preset = 'all';
 
@@ -259,7 +260,15 @@ export class ElectionsComponent implements OnInit {
         (row.notes ?? '').toLowerCase().includes(q)
       );
     });
-    if (this.preset === 'sortunit' || this.preset === 'proxycollected') {
+    if (this.preset === 'sortvote') {
+      const rank = (value: string | null) => {
+        const v = (value ?? '').toUpperCase();
+        if (v.includes('FOR')) return 0;
+        if (v.includes('AGAINST')) return 1;
+        return 9;
+      };
+      this.filtered.sort((a, b) => rank(a.vote) - rank(b.vote) || (a.unit ?? 9999) - (b.unit ?? 9999));
+    } else if (this.preset === 'sortunit' || this.preset === 'proxycollected') {
       this.filtered.sort((a, b) => (a.unit ?? 9999) - (b.unit ?? 9999));
     } else {
       this.filtered.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
